@@ -28,6 +28,7 @@ def main():
     p.add_argument('--serial', required=True)
     p.add_argument('--apk', type=Path, required=True)
     p.add_argument('--upgrade-from', type=Path, help='Reinstall this older APK on the disposable emulator first.')
+    p.add_argument('--v3', action='store_true', help='Verify widget routing and start Android’s PDF print flow.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -68,7 +69,7 @@ def main():
     def start(ws):
         assert evaluate(ws,'isSecureContext && Boolean(crypto.subtle)')
         assert evaluate(ws,"(async()=>{await document.getElementById('start').onclick();return "+READY+";})()") == 'Terminer la crise'
-    if args.upgrade_from and 'package:' in adb('shell', 'pm', 'path', pkg):
+    if args.upgrade_from and f'package:{pkg}' in adb('shell', 'pm', 'list', 'packages', pkg).splitlines():
         print(adb('uninstall', pkg).strip())
     print(adb('install', '-r', str(args.upgrade_from or args.apk)).strip())
     print(adb('shell', 'pm', 'clear', pkg).strip())
@@ -84,6 +85,18 @@ def main():
         print(adb('install', '-r', str(args.apk)).strip())
         launch('Terminer la crise', verify_upgrade)
         print('Existing entry preserved by in-place update and shown in the new dashboard', flush=True)
+    if args.v3:
+        assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
+        def consult_and_widget(ws):
+            assert evaluate(ws,"document.getElementById('consult').click(); !document.getElementById('report').hidden")
+            adb('shell','am','start','-W','-a','local.journalavf.action.OPEN_WIDGET','-n',pkg+'/'+pkg+'.MainActivity')
+            time.sleep(.5)
+            assert evaluate(ws,"!document.getElementById('home').hidden && document.activeElement.id === 'start'")
+            assert evaluate(ws,"JSON.parse(JournalAndroid.readJournal()).length") == 1, 'Widget changed journal data'
+            assert evaluate(ws,"document.getElementById('consult').click(); document.getElementById('total').textContent") == '1'
+            evaluate(ws,"document.getElementById('detail-toggle').click(); document.getElementById('print').click(); true")
+        launch('Terminer la crise', consult_and_widget)
+        print('Widget registered and shortcut tested; Android print preview requested', flush=True)
 
 
 if __name__ == '__main__':

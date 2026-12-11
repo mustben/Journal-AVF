@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.print.PrintManager;
+import android.print.PrintAttributes;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -29,6 +30,7 @@ public final class MainActivity extends Activity {
     private static final String APP = "https://appassets.androidplatform.net/index.html";
     private static final int OPEN = 1, SAVE = 2;
     private WebView web;
+    private boolean pageReady;
     private ValueCallback<Uri[]> picker;
     private boolean pendingBackup, picking;
 
@@ -59,6 +61,9 @@ public final class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (APP.equals(url)) { pageReady = true; openFromWidget(); }
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) { return true; }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
                 // Serve the packaged document directly under its stable, secure origin.
@@ -84,6 +89,19 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "JournalAndroid");
         setContentView(web);
         web.loadUrl(APP);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (pageReady) openFromWidget();
+    }
+
+    private void openFromWidget() {
+        if (JournalWidget.OPEN.equals(getIntent().getAction())) {
+            getIntent().setAction(Intent.ACTION_MAIN);
+            web.evaluateJavascript("if (typeof window.openQuick === 'function') window.openQuick();", null);
+        }
     }
 
     private static boolean supportedWebView() {
@@ -127,7 +145,9 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
-                    manager.print("Journal AVF — Consultation", web.createPrintDocumentAdapter("Journal AVF — Consultation"), null);
+                    PrintAttributes format = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME).build();
+                    manager.print("Journal AVF — Consultation", web.createPrintDocumentAdapter("Journal AVF — Consultation"), format);
                 } catch (RuntimeException e) { Toast.makeText(MainActivity.this, "Impression indisponible sur cet appareil.", Toast.LENGTH_LONG).show(); }
             });
         }

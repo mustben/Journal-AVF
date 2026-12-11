@@ -26,14 +26,15 @@ def main():
     def run(*cmd):
         subprocess.run([str(x) for x in cmd], cwd=ROOT, env=env, check=True)
     build, dist = ROOT/'build', ROOT/'dist'
-    for sub in ('classes','dex','assets'):
+    for sub in ('classes','dex','assets','generated'):
         (build/sub).mkdir(parents=True, exist_ok=True)
     dist.mkdir(exist_ok=True)
     resources, unsigned, aligned = (build/x for x in ('resources.zip','unsigned.apk','aligned.apk'))
     shutil.copyfile(ROOT/'app/index.html', build/'assets/index.html')
     run(bt/('aapt2'+suffix),'compile','--dir',ROOT/'android/res','-o',resources)
-    run(bt/('aapt2'+suffix),'link','-o',unsigned,'-I',jar,'--manifest',ROOT/'android/AndroidManifest.xml','-A',build/'assets',resources)
-    run(jdk/'bin'/('javac'+suffix),'-encoding','UTF-8','--release','8','-classpath',jar,'-d',build/'classes',*sorted((ROOT/'android/src').rglob('*.java')))
+    run(bt/('aapt2'+suffix),'link','-o',unsigned,'-I',jar,'--manifest',ROOT/'android/AndroidManifest.xml','-A',build/'assets','--java',build/'generated',resources)
+    source=[*sorted((ROOT/'android/src').rglob('*.java')),*sorted((build/'generated').rglob('*.java'))]
+    run(jdk/'bin'/('javac'+suffix),'-encoding','UTF-8','--release','8','-classpath',jar,'-d',build/'classes',*source)
     run(bt/('d8'+batch),'--min-api','26','--lib',jar,'--output',build/'dex',*sorted((build/'classes').rglob('*.class')))
     with zipfile.ZipFile(unsigned,'a',compression=zipfile.ZIP_DEFLATED) as z:
         for dex in sorted((build/'dex').glob('classes*.dex')):

@@ -10,6 +10,10 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
 .options{margin:14px 0;border:0;padding:0;min-width:0}.options legend{padding:0 0 5px;color:var(--muted);font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{font-size:12px;padding:5px 9px;border-radius:22px}.chips button[aria-pressed=true]{color:var(--mint);background:var(--accent-bg);border-color:var(--mint)}#pain-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#pain-choices button{padding:0;font-size:14px}.hint{font-size:12px;margin:4px 0 0}.paper .eyebrow{color:#365549}#remove{margin-top:5px}
 @media(max-width:365px){main{padding-inline:13px}.hero{padding-inline:12px}.card{padding:10px}}
 @media print{main{padding:0;background:white}.bottom{display:none!important}.paper{border:0}}
+.day-state{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:center;margin-bottom:12px}.day-state label{margin:0}.day-state strong{font-size:13px}.day-state button{font-size:13px}.bars li[data-unknown=true] .bar{background:none;border-bottom:1px dashed var(--muted)}
+#report .paper{background:#fff;color:#161616;padding:16px;border-radius:8px}#report .paper p,#report .paper .eyebrow{color:#333}.paper h2{color:#111}.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.summary-grid div{border:1px solid #999;padding:7px;overflow-wrap:anywhere}.summary-grid strong{font-size:1.15em;display:block}.summary-grid span{font-size:.84em}.chart24{margin:12px 0;border:1px solid #999;padding:9px}.chart24 figcaption{font-weight:700;font-size:.88em}#hour-bins{margin-top:5px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:68px;border-bottom:1px solid #666}.hour-bar{display:block;background:#222;border-left:1px solid #222;height:var(--height,0%)}.hour-axis{display:flex;justify-content:space-between;font-size:10px}.report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}.report-table th,.report-table td{border:1px solid #aaa;text-align:left;vertical-align:top;padding:4px;overflow-wrap:anywhere;white-space:pre-wrap}.report-table th:first-child{width:31%}.report-table thead{display:table-header-group}.report-table tr{break-inside:auto}.report-table p{margin:0 0 4px}.report-table p:last-child{margin:0}
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{html,body{background:#fff;color:#111;min-height:0}#report>.paper{margin:0;padding:0;border-radius:0;color:#111;max-width:none;font:11pt/1.35 Arial,sans-serif}.paper h2{font-size:19pt;letter-spacing:0;border-bottom:1pt solid #222;padding-bottom:5pt}.summary-grid div,.chart24{break-inside:avoid}.hour-bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.appendix{break-before:page;page-break-before:always}.appendix h3{break-after:avoid}.report-table{font-size:9.5pt}}
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
 <section id="home">
@@ -17,7 +21,9 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   <section class="week" aria-labelledby="week-title"><h2 id="week-title">Les 7 derniers jours</h2><div class="stats">
     <div><strong id="week-count">0</strong><span>Crises notées</span></div><div><strong id="week-pain">—</strong><span>Intensité moy.</span></div><div><strong id="week-duration">—</strong><span>Durée moy.</span></div>
   </div><div class="trend"><h3>Crises par jour</h3><ol class="bars" id="week-bars" aria-label="Crises par jour sur sept jours"></ol></div></section>
-  <h2>Historique</h2><div id="history"></div>
+  <h2>Historique</h2>
+  <div class="card day-state"><label for="calm-date">État d’une journée</label><input id="calm-date" type="date"><strong id="calm-state" role="status">Non renseigné</strong><button id="calm-action" type="button">Confirmer : aucune crise</button></div>
+  <div id="history"></div>
 </section>
 <section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p>
   <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
@@ -26,7 +32,19 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     <fieldset class="options"><legend>Symptômes associés</legend><div class="chips" id="symptom-choices"></div><label>Note libre<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label></fieldset>
     <details><summary>Traitement et soulagement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
     <button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
-<section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Ton résumé</h1><p>Choisis la période à montrer à ton médecin.</p><div class="pair"><label>Du<input id="from" type="date"></label><label>Au<input id="to" type="date"></label></div><div class="paper"><div class="eyebrow">Journal AVF · Consultation</div><h2>Résumé des crises</h2><p id="period"></p><dl><div><dt>Crises notées</dt><dd id="total"></dd></div><div><dt>Durées renseignées</dt><dd id="durations"></dd></div><div><dt>Heures de début</dt><dd id="hours"></dd></div><div><dt>Traitements et effets</dt><dd id="effects"></dd></div></dl></div><button class="primary full" id="print">Imprimer / enregistrer en PDF</button><p class="subtle">Un PDF n’est pas chiffré. Tu décides où l’enregistrer et à qui le transmettre.</p></section>
+<section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Consultation</h1><p>Choisis la période et vérifie l’aperçu avant de partager.</p><div class="pair"><label>Du<input id="from" type="date"></label><label>Au<input id="to" type="date"></label></div>
+  <label class="check"><input type="checkbox" id="detail-toggle"> Inclure les fiches en annexe</label>
+  <label class="check" id="notes-option" hidden><input type="checkbox" id="notes-toggle"> Inclure les symptômes et les notes libres</label>
+  <div class="paper"><div class="eyebrow">Journal AVF · Document personnel</div><h2>Journal des crises — résumé de consultation</h2><p id="period"></p>
+    <div class="summary-grid" aria-label="Chiffres clés">
+      <div><strong id="total"></strong><span>Crises notées</span></div><div><strong id="documented"></strong><span>Jours documentés</span></div>
+      <div><strong id="durations"></strong><span id="duration-basis"></span></div><div><strong id="pain-average"></strong><span id="pain-basis"></span></div>
+    </div>
+    <p class="subtle">Jours avec crise notée : <strong id="attack-days"></strong> · Aucune crise déclarée : <strong id="calm-total"></strong> · Non renseignés : <strong id="unknown-total"></strong>.</p>
+    <figure class="chart24"><figcaption>Heures de début des crises notées · heure locale</figcaption><div id="hour-bins" role="img"></div><div class="hour-axis" aria-hidden="true"><span>00 h</span><span>06 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div><p class="hint" id="hour-caption"></p></figure>
+    <p class="subtle">Un jour non renseigné ne signifie pas un jour sans crise. Ces données proviennent du journal personnel et ne constituent pas un diagnostic.</p>
+    <section class="appendix" id="appendix" hidden><h3>Annexe — fiches de crise</h3><p class="subtle" id="appendix-note"></p><table class="report-table" id="report-table"><thead><tr><th scope="col">Début / durée</th><th scope="col">Détails notés</th></tr></thead><tbody></tbody></table></section>
+  </div><button class="primary full" id="print">Imprimer / enregistrer en PDF</button><p class="subtle">Un PDF n’est pas chiffré. Tu décides où l’enregistrer et à qui le transmettre.</p></section>
 <section id="settings" hidden><button class="topback" data-home>← Journal</button><h1>Sauvegardes</h1><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Restaurer (fusionner avec le journal)</button></section>
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <nav class="bottom" id="bottom" aria-label="Navigation principale">
@@ -51,7 +69,7 @@ const local=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6000
 const day=t=>local(t).slice(0,10), minutes=(a,b)=>Math.round((b-a)/60000);
 const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<253402250000000;
 const texts=['symptoms','treatment','relief'];
-let records=[],editing=null,blocked=false,snapshot=null;
+let records=[],calmDays=Object.create(null),editing=null,blocked=false,snapshot=null;
 function tell(s=''){ $('status').textContent=s; }
 function show(id){
   for(const name of ['home','edit','report','settings']) $(name).hidden=name!==id;
@@ -72,12 +90,24 @@ function validate(list){
     ids.add(r.id);return {id:r.id,start:r.start,end:r.end,active:r.active,approx:r.approx,side:r.side,pain:r.pain,symptoms:r.symptoms,treatment:r.treatment,relief:r.relief};
   });
 }
-async function commit(next){
+const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+function parseJournal(payload){
+  if(Array.isArray(payload))return {records:validate(payload),calm:Object.create(null)};
+  if(payload?.version!==2||!payload.calm||typeof payload.calm!=='object'||Array.isArray(payload.calm))throw Error('Format de journal invalide');
+  const entries=Object.entries(payload.calm);
+  if(entries.length>20000||entries.some(([d,v])=>!validDay(d)||v!==true))throw Error('Jours calmes invalides');
+  const clean=validate(payload.records),calm=Object.assign(Object.create(null),payload.calm);
+  for(const r of clean)delete calm[day(r.start)];
+  return {records:clean,calm};
+}
+const journalPayload=(list,calm)=>Object.keys(calm).length?{version:2,records:list,calm}:list;
+async function commit(next,nextCalm=calmDays){
   if(blocked){tell('Le stockage local est indisponible. Aucune modification enregistrée.');return false}
   const expected=snapshot;
   const write=()=>{
     if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
-    const clean=validate(next), raw=JSON.stringify(clean);writeStored(raw);records=clean;snapshot=raw;return true;
+    const clean=parseJournal(journalPayload(next,nextCalm)),raw=JSON.stringify(journalPayload(clean.records,clean.calm));
+    writeStored(raw);records=clean.records;calmDays=clean.calm;snapshot=raw;return true;
   };
   try{
     if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid)throw e;}}
@@ -115,11 +145,12 @@ function dashboard(sorted,active){
   $('week-duration').textContent=durations.length?decimal.format(mean(durations))+' min':'—';
   const max=Math.max(1,...bins.map(b=>b.count));
   $('week-bars').replaceChildren(...bins.map(({date,count})=>{
-    const item=document.createElement('li'),bar=document.createElement('span');
+    const item=document.createElement('li'),bar=document.createElement('span'),calm=!!calmDays[day(date.getTime())];
     const label=document.createElement('span');label.textContent=weekday.format(date).replace('.','');
-    item.setAttribute('aria-label',dateOnly(date)+' : '+count+' crise(s)');item.title=dateOnly(date);
+    const state=count?count+' crise(s) notée(s)':calm?'Aucune crise déclarée':'Non renseigné';
+    item.setAttribute('aria-label',dateOnly(date)+' : '+state);item.title=state;item.dataset.unknown=String(!count&&!calm);
     bar.className='bar';bar.dataset.zero=String(!count);bar.style.height=(count?Math.max(3,30*count/max):2)+'px';bar.setAttribute('aria-hidden','true');
-    item.append(String(count),bar,label);return item;
+    item.append(count||calm?String(count):'—',bar,label);return item;
   }));
 }
 function home(){
@@ -127,6 +158,8 @@ function home(){
   $('quick').textContent=active?'Début noté à '+timeText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
   dashboard(sorted,active);
+  $('calm-date').max=day(Date.now());if(!$('calm-date').value)$('calm-date').value=$('calm-date').max;
+  renderDay();
   const h=$('history');h.replaceChildren();if(!records.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune crise enregistrée.';h.append(p)}
   for(const r of sorted){
     const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('span'),score=document.createElement('span');
@@ -138,6 +171,20 @@ function home(){
   }
   if(blocked)tell('Le stockage local est indisponible ou illisible. Rien ne sera écrasé.');
 }
+function renderDay(){
+  const d=$('calm-date').value,has=records.some(r=>day(r.start)===d),calm=!!calmDays[d];
+  $('calm-state').textContent=has?'Crise notée':calm?'Aucune crise déclarée':'Non renseigné';
+  $('calm-action').hidden=has;
+  $('calm-action').disabled=!validDay(d)||d>day(Date.now());
+  $('calm-action').textContent=calm?'Retirer la déclaration':'Confirmer : aucune crise';
+}
+$('calm-date').oninput=renderDay;
+$('calm-action').onclick=async()=>{
+  const d=$('calm-date').value;
+  if(!validDay(d)||d>day(Date.now())||records.some(r=>day(r.start)===d))return;
+  const next={...calmDays};if(next[d])delete next[d];else next[d]=true;
+  if(await commit(records,next)){renderDay();dashboard([...records].sort((a,b)=>b.start-a.start),current());}
+};
 const symptomOptions=['Œil qui pleure','Œil rouge','Nez bouché','Nez qui coule','Paupière tombante','Agitation'];
 const chosenSymptoms=()=>[...$('symptom-choices').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.symptom);
 function updateChoice(name){
@@ -170,6 +217,7 @@ $('start').onclick=async()=>{
 };
 $('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
 $('follow').onclick=home;
+window.openQuick=()=>{home();$('start').focus();};
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
@@ -195,41 +243,63 @@ $('entry').onsubmit=async e=>{
   if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r])){home();tell('Fiche enregistrée sur cet appareil.');}
 };
 $('remove').onclick=async()=>{if(editing&&confirm('Supprimer définitivement cette crise du journal ?')&&await commit(records.filter(x=>x.id!==editing.id)))home()};
-$('consult').onclick=()=>{show('report');const d=new Date();$('to').value=day(d.getTime());d.setDate(d.getDate()-6);$('from').value=day(d.getTime());report()};
+$('consult').onclick=()=>{show('report');const d=new Date();$('to').value=day(d.getTime());d.setDate(d.getDate()-6);$('from').value=day(d.getTime());$('detail-toggle').checked=false;$('notes-toggle').checked=false;report()};
 function report(){
-  const from=$('from').value,to=$('to').value,ok=from&&to&&from<=to;
-  const list=ok?records.filter(r=>day(r.start)>=from&&day(r.start)<=to):[];
+  const from=$('from').value,to=$('to').value,ok=validDay(from)&&validDay(to)&&from<=to&&to<=day(Date.now());
+  const inRange=d=>d>=from&&d<=to;
+  const list=ok?records.filter(r=>inRange(day(r.start))).sort((a,b)=>a.start-b.start):[];
   $('period').textContent=ok?'Du '+dateOnly(new Date(from+'T12:00'))+' au '+dateOnly(new Date(to+'T12:00')):'Choisis une période valide.';
-  $('total').textContent=ok?String(list.length):'—';$('print').disabled=!ok;
-  const times=list.filter(r=>r.end!==null).map(r=>minutes(r.start,r.end));
-  $('durations').textContent=times.length?(Math.min(...times)===Math.max(...times)?times[0]+' min':Math.min(...times)+' à '+Math.max(...times)+' min')+' ('+times.length+'/'+list.length+')':'Non renseignées';
-  const hours=[...new Set(list.map(r=>(r.approx?'≈ ':'')+timeText(r.start)))].sort();
-  $('hours').textContent=hours.length?hours.slice(0,12).join(' · ')+(hours.length>12?' · +'+(hours.length-12):''):'—';
-  const outcomes=list.filter(r=>r.treatment||r.relief);$('effects').textContent=outcomes.length?outcomes.length+' fiche(s) renseignée(s)':'Non renseignés';
-  const details=outcomes.slice(0,5).map(r=>{const p=document.createElement('p');p.className='subtle';p.textContent=dateText(r.start)+' — '+[r.treatment,r.relief].filter(Boolean).map(s=>s.length>75?s.slice(0,75)+'…':s).join(' · ');return p});
-  let notes=$('outcomes');if(!notes){notes=document.createElement('div');notes.id='outcomes';$('effects').closest('.paper').append(notes)}notes.replaceChildren(...details);
-  if(outcomes.length>5){const p=document.createElement('p');p.className='subtle';p.textContent='5 fiches détaillées sur '+outcomes.length+'.';notes.append(p)}
+  const attacked=new Set(list.map(r=>day(r.start))),calm=ok?Object.keys(calmDays).filter(d=>inRange(d)&&!attacked.has(d)).length:0;
+  const span=ok?(Date.parse(to)-Date.parse(from))/86400000+1:0;
+  for(const [id,value] of Object.entries({total:list.length,documented:attacked.size+calm,'attack-days':attacked.size,'calm-total':calm,'unknown-total':span-attacked.size-calm}))$(id).textContent=ok?String(value):'—';
+  $('print').disabled=!ok;
+  const times=list.filter(r=>r.end!==null).map(r=>(r.end-r.start)/60000).sort((a,b)=>a-b);
+  const pains=list.filter(r=>r.pain!=='').map(r=>Number(r.pain)),n=times.length;
+  $('durations').textContent=n?decimal.format((times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2)+' min':'—';
+  $('pain-average').textContent=pains.length?decimal.format(pains.reduce((a,b)=>a+b,0)/pains.length)+'/10':'—';
+  $('duration-basis').textContent='Durée médiane · '+n+'/'+list.length+' fiches';
+  $('pain-basis').textContent='Intensité moyenne · '+pains.length+'/'+list.length+' fiches';
+  const bins=Array(24).fill(0);for(const r of list)bins[new Date(r.start).getHours()]++;
+  const peak=Math.max(1,...bins),labels=[];
+  $('hour-bins').replaceChildren(...bins.map((count,i)=>{const b=document.createElement('span');b.className='hour-bar';b.dataset.count=count;b.style.setProperty('--height',count?Math.max(3,100*count/peak)+'%':'0%');b.title=String(i).padStart(2,'0')+' h : '+count;if(count)labels.push(b.title);return b;}));
+  $('hour-bins').setAttribute('aria-label',labels.join(' · ')||'Aucune heure enregistrée');
+  const approx=list.filter(r=>r.approx).length;
+  $('hour-caption').textContent=list.length?'Une barre par heure · maximum : '+peak+' crise(s) dans une tranche'+(approx?' · '+approx+' début(s) approximatif(s)':'')+'.':'Aucune crise notée sur cette période.';
+  const detail=$('detail-toggle').checked,include=$('notes-toggle').checked;
+  $('notes-option').hidden=!detail;$('appendix').hidden=!ok||!detail||!list.length;
+  $('appendix-note').textContent=include?'≈ heure approximative · — non renseigné.':'≈ heure approximative · Les symptômes et notes libres ne sont pas inclus.';
+  const rowFor=r=>{const tr=document.createElement('tr'),when=document.createElement('td'),data=document.createElement('td');
+    when.textContent=(r.approx?'≈ ':'')+dateText(r.start)+'\n'+(r.end===null?(r.active?'En cours':'Durée non notée'):minutes(r.start,r.end)+' min');
+    const fields=[['Côté',r.side],['Intensité',r.pain!==''?r.pain+'/10':'']];
+    if(include)fields.push(['Symptômes et notes',r.symptoms],['Traitement',r.treatment],['Soulagement observé',r.relief]);
+    for(const [label,value] of fields){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+' : ';p.append(strong,value||'—');data.append(p)}
+    tr.append(when,data);return tr;};
+  const rows=$('report-table').tBodies[0];rows.replaceChildren();if(detail&&ok)for(const r of list)rows.append(rowFor(r));
 }
-$('from').oninput=report;$('to').oninput=report;$('print').onclick=()=>{if(window.JournalAndroid)window.JournalAndroid.print();else window.print()};
+$('from').oninput=report;$('to').oninput=report;$('detail-toggle').onchange=()=>{if(!$('detail-toggle').checked)$('notes-toggle').checked=false;report()};$('notes-toggle').onchange=report;
+$('print').onclick=()=>{if(window.JournalAndroid)window.JournalAndroid.print();else window.print()};
 $('prefs').onclick=()=>show('settings');
 const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join(''));
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyFor(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function protect(list,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(pass,salt),new TextEncoder().encode(JSON.stringify(list)));return {v:1,salt:encode(salt),iv:encode(iv),data:encode(data)}}
-async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));return validate(JSON.parse(new TextDecoder().decode(plain)))}
+async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));const payload=JSON.parse(new TextDecoder().decode(plain)),clean=parseJournal(payload);return journalPayload(clean.records,clean.calm)}
 function password(){if(!crypto.subtle)throw Error('Le chiffrement est indisponible dans cet environnement.');const p=$('pass').value;if(p.trim().length<12)throw Error('Choisis une phrase de passe d’au moins 12 caractères.');return p}
 $('backup').onclick=async()=>{
   const b=$('backup');b.disabled=true;
-  try{if(blocked)throw Error('Journal indisponible.');const data=JSON.stringify(await protect(records,password()));if(data.length>7000000)throw Error('Sauvegarde trop volumineuse.');const name='journal-avf-'+day(Date.now())+'.avf';if(window.JournalAndroid)window.JournalAndroid.saveBackup(name,data);else{const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);tell('Sauvegarde chiffrée préparée.')} $('pass').value='';}
+  try{if(blocked)throw Error('Journal indisponible.');const data=JSON.stringify(await protect(journalPayload(records,calmDays),password()));if(data.length>7000000)throw Error('Sauvegarde trop volumineuse.');const name='journal-avf-'+day(Date.now())+'.avf';if(window.JournalAndroid)window.JournalAndroid.saveBackup(name,data);else{const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);tell('Sauvegarde chiffrée préparée.')} $('pass').value='';}
   catch(e){tell(e.message)}finally{b.disabled=false}
 };
 window.backupResult=s=>tell(s);
 $('restore').onclick=async()=>{
   const b=$('restore');b.disabled=true;
-  try{const f=$('restoreFile').files[0];if(!f||f.size>7100000)throw Error('Choisis un fichier de sauvegarde valide.');const pass=password();let imported;try{imported=await unprotect(JSON.parse(await f.text()),pass)}catch{throw Error('Phrase de passe incorrecte ou sauvegarde invalide.');}
-    const ids=new Set(records.map(r=>r.id)),active=current();const fresh=imported.filter(r=>!ids.has(r.id)).map(r=>active&&r.active?{...r,active:false}:r);
-    if(await commit([...records,...fresh])){tell(fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées.');$('pass').value='';$('restoreFile').value='';}
+  try{const f=$('restoreFile').files[0];if(!f||f.size>7100000)throw Error('Choisis un fichier de sauvegarde valide.');const pass=password();let imported;try{imported=parseJournal(await unprotect(JSON.parse(await f.text()),pass))}catch{throw Error('Phrase de passe incorrecte ou sauvegarde invalide.');}
+    const ids=new Set(records.map(r=>r.id)),active=current();const fresh=imported.records.filter(r=>!ids.has(r.id)).map(r=>active&&r.active?{...r,active:false}:r);
+    const merged=[...records,...fresh],occupied=new Set(merged.map(r=>day(r.start)));
+    const addedDays=Object.keys(imported.calm).filter(d=>!occupied.has(d)&&!calmDays[d]);
+    const next={...calmDays};for(const d of addedDays)next[d]=true;
+    if(await commit(merged,next)){tell(fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées. Jours calmes ajoutés : '+addedDays.length+'.');$('pass').value='';$('restoreFile').value='';}
   }catch(e){tell(e.message)}finally{b.disabled=false}
 };
-try{snapshot=readStored();if(snapshot!==null)records=validate(JSON.parse(snapshot));}catch{blocked=true}home();
+try{snapshot=readStored();if(snapshot!==null){const saved=parseJournal(JSON.parse(snapshot));records=saved.records;calmDays=saved.calm;}}catch{blocked=true}home();
 </script></body></html>

@@ -2,14 +2,20 @@
 
 Journal personnel pour noter des crises et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-## Essayer la version 0.2.0
+## Essayer la version 0.3.0
 
 - **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir `dist/Journal-AVF.apk` sur le téléphone. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
 Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
 
-Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Les moyennes n’incluent que les fiches où le champ correspondant a été renseigné. Les puces de symptômes complètent une note libre. Les sauvegardes `.avf` et le stockage Android restent compatibles avec la version précédente.
+Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Dans **Historique**, sélectionner une date permet de déclarer ou retirer « aucune crise ». Les jours vides de l’ancien journal restent non renseignés. Une crise enregistrée remplace la déclaration de la même date. Les dates sont attribuées selon le fuseau local, d’après l’heure de début.
+
+Le PDF A4 affiche la médiane des durées et la moyenne des intensités à partir des seules fiches renseignées, ainsi que l’histogramme des heures de début. L’annexe est désactivée par défaut ; les symptômes et les notes libres (dont traitement et soulagement) sont une option distincte.
+
+Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
+
+La version 0.3.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 
