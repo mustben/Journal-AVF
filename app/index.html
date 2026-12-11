@@ -2,13 +2,38 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Journal AVF</title>
 <style>
 :root{color-scheme:dark;--base:#132320;--card:#1b2c26;--ink:#f4f3e8;--muted:#b4c6bc;--mint:#c3efc8;--line:#4a6458}*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.45 'Segoe UI',sans-serif}main{max-width:570px;margin:auto;padding:20px 19px 36px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}header a{color:inherit;font-weight:700;text-decoration:none}.tag,.eyebrow{font:700 11px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--mint)}.tag{padding:5px 9px;border-radius:20px;background:#284338}h1{font:400 clamp(35px,8vw,52px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:8px 0}h2{font-size:19px;margin:22px 0 8px}p{margin:0 0 14px;color:var(--muted)}button,input,textarea,select{font:inherit;color:inherit}button{background:transparent;border:1px solid var(--line);border-radius:11px;min-height:44px;padding:8px 12px;cursor:pointer;font-weight:650}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f3dfa0;outline-offset:3px}.full{display:block;width:100%;margin:8px 0}.primary{background:var(--mint);color:#14291c;border-color:transparent}.big{font-size:19px;min-height:68px}.card{padding:15px;background:var(--card);border:1px solid var(--line);border-radius:14px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;align-items:center;gap:4px 12px;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0}.row span{color:var(--muted);font-size:13px;font-weight:400}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label:not(.check){display:block;font-size:14px;color:var(--muted);margin:8px 0}input:not([type=checkbox]),textarea,select{width:100%;min-width:0;min-height:44px;background:var(--base);border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:4px;color:var(--ink)}input[type=checkbox]{accent-color:var(--mint)}textarea{resize:vertical}.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}summary{cursor:pointer;padding:9px 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.status{margin-top:13px;overflow-wrap:anywhere;color:var(--mint);min-height:1.45em}.paper{background:#e8eddf;color:#193228;padding:17px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}.paper p{color:#365549}.paper .eyebrow{color:#365549}.paper dl{margin:0}.paper dl div{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #aebfae;padding:8px 0}.paper dd{text-align:right;margin:0;font-weight:650}.subtle{font-size:13px}.topback{margin-bottom:13px}[hidden]{display:none!important}@media(max-width:365px){.timepair{grid-template-columns:1fr}}@media print{body{background:white;color:black}main{padding:0;max-width:none}header,.status,#home,#edit,#settings,#report>*{display:none!important}#report,#report>.paper{display:block!important}.paper{background:white;font-size:12pt}.paper h2{margin-top:10px}}
+:root{--base:#151411;--card:#201e1a;--ink:#fff8ee;--muted:#c0b4a6;--mint:#ffae71;--line:#4e453b;--accent-bg:#482d20}
+body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 20px 103px}header{margin-bottom:20px}header a{font-size:17px;letter-spacing:-.03em}.tag{background:var(--accent-bg);font-family:inherit}.eyebrow{font-family:inherit}h1{font:800 clamp(32px,8.5vw,47px)/1 Roboto,'Segoe UI',sans-serif;letter-spacing:-.055em;margin:8px 0 11px}h2{font-size:19px;letter-spacing:-.025em}.primary{color:#261409}.big{min-height:60px}.card{border-radius:16px}.actions{margin-top:0}.hero{padding:16px 16px 9px;background:var(--card);border:1px solid var(--line);border-radius:19px}.hero p{margin-bottom:9px;font-size:14px}.hero #past{border:0;font-size:14px;margin:0;color:var(--muted)}
+.week{margin-top:20px}.week>h2{margin-bottom:10px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stats div{padding:9px 7px;background:var(--card);border:1px solid var(--line);border-radius:11px;min-width:0}.stats strong{display:block;color:var(--ink);font-size:clamp(16px,5vw,23px);line-height:1.15;letter-spacing:-.06em;overflow-wrap:anywhere}.stats span{display:block;font-size:11px;color:var(--muted);margin-top:4px}.trend{margin-top:9px;padding:9px 10px 8px;background:var(--card);border:1px solid var(--line);border-radius:13px}.trend h3{margin:0 0 4px;font-size:12px;color:var(--muted);font-weight:600}.bars{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.bars li{display:grid;justify-items:center;grid-template-rows:16px 30px auto;color:var(--muted);font-size:10px}.bar{width:min(54%,26px);align-self:end;background:var(--mint);border-radius:4px 4px 0 0}.bar[data-zero=true]{background:var(--line)}.bars li:last-child .bar{background:#ff9854}.bars li:last-child .bar[data-zero=true]{background:#786151}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px;margin:7px 0}.row .meta{grid-column:1/-1}.row .intensity{grid-column:2;grid-row:1;color:var(--mint);font-weight:750}.meta{overflow-wrap:anywhere}.empty{padding:11px 0;font-size:14px}
+.bottom{position:fixed;z-index:2;bottom:0;left:0;right:0;margin:auto;max-width:620px;background:var(--base);border-top:1px solid var(--line);padding:5px 12px max(6px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bottom button{border:0;font-size:12px;min-width:0;padding:5px 1px;color:var(--muted);display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px}.bottom button[aria-current=page]{background:var(--accent-bg);color:var(--mint)}.bottom svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.options{margin:14px 0;border:0;padding:0;min-width:0}.options legend{padding:0 0 5px;color:var(--muted);font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{font-size:12px;padding:5px 9px;border-radius:22px}.chips button[aria-pressed=true]{color:var(--mint);background:var(--accent-bg);border-color:var(--mint)}#pain-choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#pain-choices button{padding:0;font-size:14px}.hint{font-size:12px;margin:4px 0 0}.paper .eyebrow{color:#365549}#remove{margin-top:5px}
+@media(max-width:365px){main{padding-inline:13px}.hero{padding-inline:12px}.card{padding:10px}}
+@media print{main{padding:0;background:white}.bottom{display:none!important}.paper{border:0}}
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
-<section id="home"><div class="eyebrow">Mon journal</div><h1>Noter une crise</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button class="full" id="past">Noter une crise passée</button><h2>Historique</h2><div id="history"></div><div class="actions"><button id="consult">Préparer ma consultation</button><button id="prefs">Sauvegardes</button></div></section>
-<section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p><form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label><div class="pair"><label>Côté de la douleur<select id="side"><option value="">Non renseigné</option><option>Gauche</option><option>Droite</option><option>Des deux côtés</option></select></label><label>Intensité (0 à 10)<input id="pain" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="Facultatif"></label></div><details><summary>Symptômes et traitement</summary><label>Symptômes associés<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details><button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
+<section id="home">
+  <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button class="full" id="past">Noter une crise passée</button></div>
+  <section class="week" aria-labelledby="week-title"><h2 id="week-title">Les 7 derniers jours</h2><div class="stats">
+    <div><strong id="week-count">0</strong><span>Crises notées</span></div><div><strong id="week-pain">—</strong><span>Intensité moy.</span></div><div><strong id="week-duration">—</strong><span>Durée moy.</span></div>
+  </div><div class="trend"><h3>Crises par jour</h3><ol class="bars" id="week-bars" aria-label="Crises par jour sur sept jours"></ol></div></section>
+  <h2>Historique</h2><div id="history"></div>
+</section>
+<section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p>
+  <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
+    <fieldset class="options"><legend>Côté de la douleur</legend><div class="chips" id="side-choices"></div><input id="side" type="hidden"></fieldset>
+    <fieldset class="options"><legend>Intensité (0 à 10)</legend><div class="chips" id="pain-choices"></div><input id="pain" type="hidden"><p class="hint" id="pain-hint">Non renseignée</p></fieldset>
+    <fieldset class="options"><legend>Symptômes associés</legend><div class="chips" id="symptom-choices"></div><label>Note libre<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label></fieldset>
+    <details><summary>Traitement et soulagement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
+    <button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
 <section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Ton résumé</h1><p>Choisis la période à montrer à ton médecin.</p><div class="pair"><label>Du<input id="from" type="date"></label><label>Au<input id="to" type="date"></label></div><div class="paper"><div class="eyebrow">Journal AVF · Consultation</div><h2>Résumé des crises</h2><p id="period"></p><dl><div><dt>Crises notées</dt><dd id="total"></dd></div><div><dt>Durées renseignées</dt><dd id="durations"></dd></div><div><dt>Heures de début</dt><dd id="hours"></dd></div><div><dt>Traitements et effets</dt><dd id="effects"></dd></div></dl></div><button class="primary full" id="print">Imprimer / enregistrer en PDF</button><p class="subtle">Un PDF n’est pas chiffré. Tu décides où l’enregistrer et à qui le transmettre.</p></section>
 <section id="settings" hidden><button class="topback" data-home>← Journal</button><h1>Sauvegardes</h1><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Restaurer (fusionner avec le journal)</button></section>
-<p class="status" id="status" role="status" aria-live="polite"></p></main>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<nav class="bottom" id="bottom" aria-label="Navigation principale">
+  <button id="follow" aria-controls="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Suivi</button>
+  <button id="consult" aria-controls="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>Consultation</button>
+  <button id="prefs" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M12 3v11m-4-4 4 4 4-4"/></svg>Sauvegardes</button>
+</nav></main>
 <script>
 'use strict';
 window.__errs=[];addEventListener('error',e=>window.__errs.push(String(e.message)));
@@ -28,7 +53,14 @@ const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<253402250000000;
 const texts=['symptoms','treatment','relief'];
 let records=[],editing=null,blocked=false,snapshot=null;
 function tell(s=''){ $('status').textContent=s; }
-function show(id){ for(const name of ['home','edit','report','settings']) $(name).hidden=name!==id; tell(); window.scrollTo(0,0); }
+function show(id){
+  for(const name of ['home','edit','report','settings']) $(name).hidden=name!==id;
+  $('bottom').hidden=id==='edit';
+  for(const [button,page] of [['follow','home'],['consult','report'],['prefs','settings']]){
+    if(page===id)$(button).setAttribute('aria-current','page');else $(button).removeAttribute('aria-current');
+  }
+  tell();window.scrollTo(0,0);
+}
 function validate(list){
   if(!Array.isArray(list)||list.length>10000) throw Error('Format de journal invalide');
   const ids=new Set();let active=0;
@@ -56,20 +88,80 @@ async function commit(next){
 }
 function create(start,active){return {id:crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),start,end:null,active,approx:false,side:'',pain:'',symptoms:'',treatment:'',relief:''}}
 const current=()=>records.find(r=>r.active);
+const decimal=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
+const weekday=new Intl.DateTimeFormat('fr-FR',{weekday:'short'});
+let lastDashboardDay;
+function refreshDashboard(){
+  if(!$('home').hidden&&lastDashboardDay!==day(Date.now())){
+    dashboard([...records].sort((a,b)=>b.start-a.start),current());
+  }
+}
+window.addEventListener('focus',refreshDashboard);
+document.addEventListener('visibilitychange',refreshDashboard);
+setInterval(refreshDashboard,30000);
+function dashboard(sorted,active){
+  const recent=sorted[0],today=new Date();
+  lastDashboardDay=day(today.getTime());
+  $('last-label').textContent=active?'Crise en cours':recent?'Dernière crise':'Mon journal';
+  $('last-attack').textContent=active?(active.approx?'Vers ':'')+timeText(active.start):recent?(recent.approx?'≈ ':'')+dateText(recent.start):'Aucune crise enregistrée';
+  const bins=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()-6+i);return {date:d,count:0}});
+  const byDay=new Map(bins.map(b=>[day(b.date.getTime()),b]));
+  const week=sorted.filter(r=>{const b=byDay.get(day(r.start));if(!b)return false;b.count++;return true});
+  const pains=week.filter(r=>r.pain!=='').map(r=>Number(r.pain));
+  const durations=week.filter(r=>r.end!==null).map(r=>(r.end-r.start)/60000);
+  const mean=values=>values.reduce((sum,n)=>sum+n,0)/values.length;
+  $('week-count').textContent=week.length;
+  $('week-pain').textContent=pains.length?decimal.format(mean(pains))+'/10':'—';
+  $('week-duration').textContent=durations.length?decimal.format(mean(durations))+' min':'—';
+  const max=Math.max(1,...bins.map(b=>b.count));
+  $('week-bars').replaceChildren(...bins.map(({date,count})=>{
+    const item=document.createElement('li'),bar=document.createElement('span');
+    const label=document.createElement('span');label.textContent=weekday.format(date).replace('.','');
+    item.setAttribute('aria-label',dateOnly(date)+' : '+count+' crise(s)');item.title=dateOnly(date);
+    bar.className='bar';bar.dataset.zero=String(!count);bar.style.height=(count?Math.max(3,30*count/max):2)+'px';bar.setAttribute('aria-hidden','true');
+    item.append(String(count),bar,label);return item;
+  }));
+}
 function home(){
   show('home');const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
   $('quick').textContent=active?'Début noté à '+timeText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
-  const h=$('history');h.replaceChildren();if(!records.length){const p=document.createElement('p');p.textContent='Aucune crise enregistrée.';h.append(p)}
-  for(const r of [...records].sort((a,b)=>b.start-a.start)){
-    const b=document.createElement('button'), title=document.createElement('strong'), meta=document.createElement('span');
-    b.className='row';title.textContent=(r.approx?'≈ ':'')+dateText(r.start);meta.textContent=[r.active?'En cours':r.end===null?'Durée non notée':minutes(r.start,r.end)+' min',r.side,r.pain!==''?r.pain+'/10':''].filter(Boolean).join(' · ');
-    b.append(title,meta);b.onclick=()=>openEdit(r);h.append(b);
+  const sorted=[...records].sort((a,b)=>b.start-a.start);
+  dashboard(sorted,active);
+  const h=$('history');h.replaceChildren();if(!records.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune crise enregistrée.';h.append(p)}
+  for(const r of sorted){
+    const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('span'),score=document.createElement('span');
+    b.className='row';title.textContent=(r.approx?'≈ ':'')+dateText(r.start);meta.className='meta';score.className='intensity';
+    score.textContent=r.pain!==''?r.pain+'/10':'';
+    const symptom=r.symptoms.length>110?r.symptoms.slice(0,110)+'…':r.symptoms;
+    meta.textContent=[r.active?'En cours':r.end===null?'Durée non notée':minutes(r.start,r.end)+' min',r.side,symptom.replace(/\n+/g,' · ')].filter(Boolean).join(' · ');
+    b.append(title,score,meta);b.onclick=()=>openEdit(r);h.append(b);
   }
   if(blocked)tell('Le stockage local est indisponible ou illisible. Rien ne sera écrasé.');
 }
+const symptomOptions=['Œil qui pleure','Œil rouge','Nez bouché','Nez qui coule','Paupière tombante','Agitation'];
+const chosenSymptoms=()=>[...$('symptom-choices').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.symptom);
+function updateChoice(name){
+  for(const b of $(name+'-choices').children)b.setAttribute('aria-pressed',String(b.dataset[name]===$(name).value));
+  if(name==='pain')$('pain-hint').textContent=$('pain').value===''?'Non renseignée':$('pain').value+' / 10 · touche de nouveau pour effacer';
+}
+function setChoices(name,values){
+  for(const value of values){
+    const b=document.createElement('button');b.type='button';b.dataset[name]=value;b.textContent=value;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{if(name==='symptom')b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='false'));
+      else{$(name).value=$(name).value===value?'':value;updateChoice(name);}};
+    $(name+'-choices').append(b);
+  }
+}
+setChoices('side',['Gauche','Droite','Des deux côtés']);
+setChoices('pain',Array.from({length:11},(_,i)=>String(i)));
+setChoices('symptom',symptomOptions);
 function openEdit(r){
-  editing=r||null;show('edit');$('entry').reset();$('end').setCustomValidity('');$('pain').setCustomValidity('');$('begin').value=local(r?.start??Date.now());$('end').value=r?.end==null?'':local(r.end);
-  $('approx').checked=r?.approx??false;for(const k of ['side','pain',...texts]) $(k).value=r?.[k]??'';
+  editing=r||null;show('edit');$('entry').reset();$('end').setCustomValidity('');$('begin').value=local(r?.start??Date.now());$('end').value=r?.end==null?'':local(r.end);
+  $('approx').checked=r?.approx??false;for(const k of ['side','pain','treatment','relief']) $(k).value=r?.[k]??'';
+  updateChoice('side');updateChoice('pain');
+  const lines=(r?.symptoms??'').split('\n');
+  for(const b of $('symptom-choices').children)b.setAttribute('aria-pressed',String(lines.includes(b.dataset.symptom)));
+  $('symptoms').value=lines.filter(line=>!symptomOptions.includes(line)).join('\n');
   $('remove').hidden=!r;
 }
 $('start').onclick=async()=>{
@@ -77,15 +169,29 @@ $('start').onclick=async()=>{
   else if(await commit([...records,create(Date.now(),true)]))home();
 };
 $('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
+$('follow').onclick=home;
 $('past').onclick=()=>openEdit();
-$('entry').oninput=()=>{$('end').setCustomValidity('');$('pain').setCustomValidity('')};
+$('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
   e.preventDefault();const start=editing&&$('begin').value===local(editing.start)?editing.start:new Date($('begin').value).getTime();
   let end=$('end').value?new Date($('end').value).getTime():null;
   if(editing?.end!=null&&$('end').value===local(editing.end))end=editing.end;
   if(end!==null&&end<start){$('end').setCustomValidity('La fin doit être à la même heure ou après le début.');$('end').reportValidity();return}
-  const r={...(editing??create(start,false)),start,end,active:!!editing?.active&&end===null,approx:$('approx').checked,side:$('side').value,pain:$('pain').value===''?'':String($('pain').valueAsNumber)};
-  for(const k of texts)r[k]=$(k).value.trim();
+  const selected=chosenSymptoms(), note=$('symptoms').value.trim(), original=editing?.symptoms??'', originalLines=original.split('\n');
+  const isOption=line=>symptomOptions.includes(line);
+  const originalNote=originalLines.filter(line=>!isOption(line)).join('\n');
+  const added=selected.filter(s=>!originalLines.includes(s));
+  let symptomText;
+  if(note===originalNote.trim()){
+    const remaining=originalLines.filter(line=>!isOption(line)||selected.includes(line)).join('\n');
+    symptomText=[remaining,...added].filter(Boolean).join('\n');
+  }else{
+    const retained=originalLines.filter(line=>isOption(line)&&selected.includes(line));
+    symptomText=[...retained,...added,note].filter(Boolean).join('\n');
+  }
+  if(symptomText.length>1000){tell('Raccourcis la note : symptômes et note sont limités à 1 000 caractères.');$('symptoms').focus();return;}
+  const r={...(editing??create(start,false)),start,end,active:!!editing?.active&&end===null,approx:$('approx').checked,
+    side:$('side').value,pain:$('pain').value,symptoms:symptomText,treatment:$('treatment').value.trim(),relief:$('relief').value.trim()};
   if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r])){home();tell('Fiche enregistrée sur cet appareil.');}
 };
 $('remove').onclick=async()=>{if(editing&&confirm('Supprimer définitivement cette crise du journal ?')&&await commit(records.filter(x=>x.id!==editing.id)))home()};

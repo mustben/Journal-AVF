@@ -47,10 +47,10 @@ public final class MainActivity extends Activity {
             pendingBackup = state.getBoolean("saving");
             picking = state.getBoolean("picking");
         } else backupCache().delete();
-        getWindow().setStatusBarColor(Color.rgb(19,35,32));
-        getWindow().setNavigationBarColor(Color.rgb(19,35,32));
+        getWindow().setStatusBarColor(Color.rgb(21,20,17));
+        getWindow().setNavigationBarColor(Color.rgb(21,20,17));
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(19,35,32));
+        web.setBackgroundColor(Color.rgb(21,20,17));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

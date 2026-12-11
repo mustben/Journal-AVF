@@ -27,6 +27,7 @@ def main():
     p.add_argument('--adb', required=True)
     p.add_argument('--serial', required=True)
     p.add_argument('--apk', type=Path, required=True)
+    p.add_argument('--upgrade-from', type=Path, help='Reinstall this older APK on the disposable emulator first.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -67,13 +68,22 @@ def main():
     def start(ws):
         assert evaluate(ws,'isSecureContext && Boolean(crypto.subtle)')
         assert evaluate(ws,"(async()=>{await document.getElementById('start').onclick();return "+READY+";})()") == 'Terminer la crise'
-    print(adb('install', '-r', str(args.apk)).strip())
+    if args.upgrade_from and 'package:' in adb('shell', 'pm', 'path', pkg):
+        print(adb('uninstall', pkg).strip())
+    print(adb('install', '-r', str(args.upgrade_from or args.apk)).strip())
     print(adb('shell', 'pm', 'clear', pkg).strip())
     launch('Crise en cours', start)
     print('Main screen rendered; secure origin and quick entry verified', flush=True)
     adb('shell', 'am', 'force-stop', pkg)
     launch('Terminer la crise')
     print('Active attack persisted after a force-stop', flush=True)
+    if args.upgrade_from:
+        def verify_upgrade(ws):
+            assert evaluate(ws,"document.getElementById('week-count').textContent") == '1'
+            assert evaluate(ws,"JSON.parse(JournalAndroid.readJournal()).length") == 1
+        print(adb('install', '-r', str(args.apk)).strip())
+        launch('Terminer la crise', verify_upgrade)
+        print('Existing entry preserved by in-place update and shown in the new dashboard', flush=True)
 
 
 if __name__ == '__main__':

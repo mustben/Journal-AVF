@@ -2,12 +2,14 @@
 
 Journal personnel pour noter des crises et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-## Essayer la version 0.1.1
+## Essayer la version 0.2.0
 
 - **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir `dist/Journal-AVF.apk` sur le téléphone. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
-Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Préparer ma consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
+Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
+
+Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Les moyennes n’incluent que les fiches où le champ correspondant a été renseigné. Les puces de symptômes complètent une note libre. Les sauvegardes `.avf` et le stockage Android restent compatibles avec la version précédente.
 
 ## Données et sauvegardes
 
@@ -22,6 +24,7 @@ Git protège les **versions du code**, pas les données saisies. Ne jamais ajout
 - `android/` : application Android et accès au sélecteur de fichiers / à l’impression.
 - `tests/smoke.js` : tests de parcours Chromium sur une copie de `app/index.html`. Exécuter `await smoke('start')`, recharger, `await smoke('end')`, recharger, puis `await smoke('report')` et `await smoke('backup')`. Partir d’un stockage de test vide.
 - `tests/android_launch.py` : test de démarrage et de persistance sur un émulateur Android jetable exposant WebView DevTools (Python `websockets`). Il efface les données de l’app sur cet émulateur avant l’essai.
+- `tests/suivi.js` : tests de la synthèse, du graphique, de la navigation et des choix rapides sur une copie de recette. Utiliser un journal vide pour `await suivi('entry')`. Pour `await suivi('dashboard')`, préparer une seule crise du jour de 30 min, d’intensité 8, avec « Œil qui pleure ».
 - `tools/build_android.py` : construction et signature de l’APK avec Python 3.9+, JDK 17, Android SDK Platform 35 et Build Tools 35.0.0.
 
 ```text
