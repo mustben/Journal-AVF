@@ -1,0 +1,10 @@
+/build/
+/dist/
+*.apk
+*.avf
+*.pdf
+*.jks
+*.keystore
+*.p12
+*.pass
+__pycache__/

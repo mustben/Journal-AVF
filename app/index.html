@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Journal AVF</title>
+<style>
+:root{color-scheme:dark;--base:#132320;--card:#1b2c26;--ink:#f4f3e8;--muted:#b4c6bc;--mint:#c3efc8;--line:#4a6458}*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:16px/1.45 'Segoe UI',sans-serif}main{max-width:570px;margin:auto;padding:20px 19px 36px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}header a{color:inherit;font-weight:700;text-decoration:none}.tag,.eyebrow{font:700 11px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--mint)}.tag{padding:5px 9px;border-radius:20px;background:#284338}h1{font:400 clamp(35px,8vw,52px)/1.05 Georgia,serif;letter-spacing:-.05em;margin:8px 0}h2{font-size:19px;margin:22px 0 8px}p{margin:0 0 14px;color:var(--muted)}button,input,textarea,select{font:inherit;color:inherit}button{background:transparent;border:1px solid var(--line);border-radius:11px;min-height:44px;padding:8px 12px;cursor:pointer;font-weight:650}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #f3dfa0;outline-offset:3px}.full{display:block;width:100%;margin:8px 0}.primary{background:var(--mint);color:#14291c;border-color:transparent}.big{font-size:19px;min-height:68px}.card{padding:15px;background:var(--card);border:1px solid var(--line);border-radius:14px}.row{display:flex;flex-wrap:wrap;justify-content:space-between;width:100%;align-items:center;gap:4px 12px;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0}.row span{color:var(--muted);font-size:13px;font-weight:400}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label:not(.check){display:block;font-size:14px;color:var(--muted);margin:8px 0}input:not([type=checkbox]),textarea,select{width:100%;min-width:0;min-height:44px;background:var(--base);border:1px solid var(--line);border-radius:8px;padding:6px;margin-top:4px;color:var(--ink)}input[type=checkbox]{accent-color:var(--mint)}textarea{resize:vertical}.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}summary{cursor:pointer;padding:9px 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.status{margin-top:13px;overflow-wrap:anywhere;color:var(--mint);min-height:1.45em}.paper{background:#e8eddf;color:#193228;padding:17px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}.paper p{color:#365549}.paper .eyebrow{color:#365549}.paper dl{margin:0}.paper dl div{display:flex;justify-content:space-between;gap:15px;border-top:1px solid #aebfae;padding:8px 0}.paper dd{text-align:right;margin:0;font-weight:650}.subtle{font-size:13px}.topback{margin-bottom:13px}[hidden]{display:none!important}@media(max-width:365px){.timepair{grid-template-columns:1fr}}@media print{body{background:white;color:black}main{padding:0;max-width:none}header,.status,#home,#edit,#settings,#report>*{display:none!important}#report,#report>.paper{display:block!important}.paper{background:white;font-size:12pt}.paper h2{margin-top:10px}}
+</style></head>
+<body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
+<section id="home"><div class="eyebrow">Mon journal</div><h1>Noter une crise</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button class="full" id="past">Noter une crise passée</button><h2>Historique</h2><div id="history"></div><div class="actions"><button id="consult">Préparer ma consultation</button><button id="prefs">Sauvegardes</button></div></section>
+<section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p><form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label><div class="pair"><label>Côté de la douleur<select id="side"><option value="">Non renseigné</option><option>Gauche</option><option>Droite</option><option>Des deux côtés</option></select></label><label>Intensité (0 à 10)<input id="pain" type="number" min="0" max="10" step="1" inputmode="numeric" placeholder="Facultatif"></label></div><details><summary>Symptômes et traitement</summary><label>Symptômes associés<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details><button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
+<section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Ton résumé</h1><p>Choisis la période à montrer à ton médecin.</p><div class="pair"><label>Du<input id="from" type="date"></label><label>Au<input id="to" type="date"></label></div><div class="paper"><div class="eyebrow">Journal AVF · Consultation</div><h2>Résumé des crises</h2><p id="period"></p><dl><div><dt>Crises notées</dt><dd id="total"></dd></div><div><dt>Durées renseignées</dt><dd id="durations"></dd></div><div><dt>Heures de début</dt><dd id="hours"></dd></div><div><dt>Traitements et effets</dt><dd id="effects"></dd></div></dl></div><button class="primary full" id="print">Imprimer / enregistrer en PDF</button><p class="subtle">Un PDF n’est pas chiffré. Tu décides où l’enregistrer et à qui le transmettre.</p></section>
+<section id="settings" hidden><button class="topback" data-home>← Journal</button><h1>Sauvegardes</h1><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Restaurer (fusionner avec le journal)</button></section>
+<p class="status" id="status" role="status" aria-live="polite"></p></main>
+<script>
+'use strict';
+window.__errs=[];addEventListener('error',e=>window.__errs.push(String(e.message)));
+const $=id=>document.getElementById(id), storageKey='journal-avf-v1';
+const dateText=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(t);
+const dateOnly=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'}).format(t);
+const timeText=t=>new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(t);
+const local=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+const day=t=>local(t).slice(0,10), minutes=(a,b)=>Math.round((b-a)/60000);
+const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<253402250000000;
+const texts=['symptoms','treatment','relief'];
+let records=[],editing=null,blocked=false,snapshot=null;
+function tell(s=''){ $('status').textContent=s; }
+function show(id){ for(const name of ['home','edit','report','settings']) $(name).hidden=name!==id; tell(); window.scrollTo(0,0); }
+function validate(list){
+  if(!Array.isArray(list)||list.length>10000) throw Error('Format de journal invalide');
+  const ids=new Set();let active=0;
+  return list.map(r=>{
+    if(!r||typeof r.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(r.id)||ids.has(r.id)||!validTime(r.start)||
+       (r.end!==null&&(!validTime(r.end)||r.end<r.start))||typeof r.active!=='boolean'||(r.active&&(r.end!==null||++active>1))||typeof r.approx!=='boolean'||
+       !['','Gauche','Droite','Des deux côtés'].includes(r.side)||typeof r.pain!=='string'||!/^(?:[0-9]|10)?$/.test(r.pain)||
+       texts.some(k=>typeof r[k]!=='string'||r[k].length>1000)) throw Error('Format de crise invalide');
+    ids.add(r.id);return {id:r.id,start:r.start,end:r.end,active:r.active,approx:r.approx,side:r.side,pain:r.pain,symptoms:r.symptoms,treatment:r.treatment,relief:r.relief};
+  });
+}
+async function commit(next){
+  if(blocked){tell('Le stockage local est indisponible. Aucune modification enregistrée.');return false}
+  const expected=snapshot;
+  const write=()=>{
+    if(localStorage.getItem(storageKey)!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
+    const clean=validate(next), raw=JSON.stringify(clean);localStorage.setItem(storageKey,raw);records=clean;snapshot=raw;return true;
+  };
+  try{
+    if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid)throw e;}}
+    if(window.JournalAndroid)return write(); // a single native Activity owns this origin
+    tell('Ouvre le journal dans une version récente de Chrome ou Edge pour enregistrer.');return false;
+  }
+  catch{tell('Impossible d’enregistrer. Le journal précédent n’a pas été modifié.');return false}
+}
+function create(start,active){return {id:crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),start,end:null,active,approx:false,side:'',pain:'',symptoms:'',treatment:'',relief:''}}
+const current=()=>records.find(r=>r.active);
+function home(){
+  show('home');const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
+  $('quick').textContent=active?'Début noté à '+timeText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
+  const h=$('history');h.replaceChildren();if(!records.length){const p=document.createElement('p');p.textContent='Aucune crise enregistrée.';h.append(p)}
+  for(const r of [...records].sort((a,b)=>b.start-a.start)){
+    const b=document.createElement('button'), title=document.createElement('strong'), meta=document.createElement('span');
+    b.className='row';title.textContent=(r.approx?'≈ ':'')+dateText(r.start);meta.textContent=[r.active?'En cours':r.end===null?'Durée non notée':minutes(r.start,r.end)+' min',r.side,r.pain!==''?r.pain+'/10':''].filter(Boolean).join(' · ');
+    b.append(title,meta);b.onclick=()=>openEdit(r);h.append(b);
+  }
+  if(blocked)tell('Le stockage local est indisponible ou illisible. Rien ne sera écrasé.');
+}
+function openEdit(r){
+  editing=r||null;show('edit');$('entry').reset();$('end').setCustomValidity('');$('pain').setCustomValidity('');$('begin').value=local(r?.start??Date.now());$('end').value=r?.end==null?'':local(r.end);
+  $('approx').checked=r?.approx??false;for(const k of ['side','pain',...texts]) $(k).value=r?.[k]??'';
+  $('remove').hidden=!r;
+}
+$('start').onclick=async()=>{
+  const r=current();if(r){const done={...r,active:false,end:Math.max(r.start,Date.now())};if(await commit(records.map(x=>x===r?done:x)))openEdit(done)}
+  else if(await commit([...records,create(Date.now(),true)]))home();
+};
+$('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
+$('past').onclick=()=>openEdit();
+$('entry').oninput=()=>{$('end').setCustomValidity('');$('pain').setCustomValidity('')};
+$('entry').onsubmit=async e=>{
+  e.preventDefault();const start=editing&&$('begin').value===local(editing.start)?editing.start:new Date($('begin').value).getTime();
+  let end=$('end').value?new Date($('end').value).getTime():null;
+  if(editing?.end!=null&&$('end').value===local(editing.end))end=editing.end;
+  if(end!==null&&end<start){$('end').setCustomValidity('La fin doit être à la même heure ou après le début.');$('end').reportValidity();return}
+  const r={...(editing??create(start,false)),start,end,active:!!editing?.active&&end===null,approx:$('approx').checked,side:$('side').value,pain:$('pain').value===''?'':String($('pain').valueAsNumber)};
+  for(const k of texts)r[k]=$(k).value.trim();
+  if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r])){home();tell('Fiche enregistrée sur cet appareil.');}
+};
+$('remove').onclick=async()=>{if(editing&&confirm('Supprimer définitivement cette crise du journal ?')&&await commit(records.filter(x=>x.id!==editing.id)))home()};
+$('consult').onclick=()=>{show('report');const d=new Date();$('to').value=day(d.getTime());d.setDate(d.getDate()-6);$('from').value=day(d.getTime());report()};
+function report(){
+  const from=$('from').value,to=$('to').value,ok=from&&to&&from<=to;
+  const list=ok?records.filter(r=>day(r.start)>=from&&day(r.start)<=to):[];
+  $('period').textContent=ok?'Du '+dateOnly(new Date(from+'T12:00'))+' au '+dateOnly(new Date(to+'T12:00')):'Choisis une période valide.';
+  $('total').textContent=ok?String(list.length):'—';$('print').disabled=!ok;
+  const times=list.filter(r=>r.end!==null).map(r=>minutes(r.start,r.end));
+  $('durations').textContent=times.length?(Math.min(...times)===Math.max(...times)?times[0]+' min':Math.min(...times)+' à '+Math.max(...times)+' min')+' ('+times.length+'/'+list.length+')':'Non renseignées';
+  const hours=[...new Set(list.map(r=>(r.approx?'≈ ':'')+timeText(r.start)))].sort();
+  $('hours').textContent=hours.length?hours.slice(0,12).join(' · ')+(hours.length>12?' · +'+(hours.length-12):''):'—';
+  const outcomes=list.filter(r=>r.treatment||r.relief);$('effects').textContent=outcomes.length?outcomes.length+' fiche(s) renseignée(s)':'Non renseignés';
+  const details=outcomes.slice(0,5).map(r=>{const p=document.createElement('p');p.className='subtle';p.textContent=dateText(r.start)+' — '+[r.treatment,r.relief].filter(Boolean).map(s=>s.length>75?s.slice(0,75)+'…':s).join(' · ');return p});
+  let notes=$('outcomes');if(!notes){notes=document.createElement('div');notes.id='outcomes';$('effects').closest('.paper').append(notes)}notes.replaceChildren(...details);
+  if(outcomes.length>5){const p=document.createElement('p');p.className='subtle';p.textContent='5 fiches détaillées sur '+outcomes.length+'.';notes.append(p)}
+}
+$('from').oninput=report;$('to').oninput=report;$('print').onclick=()=>{if(window.JournalAndroid)window.JournalAndroid.print();else window.print()};
+$('prefs').onclick=()=>show('settings');
+const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join(''));
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFor(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function protect(list,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(pass,salt),new TextEncoder().encode(JSON.stringify(list)));return {v:1,salt:encode(salt),iv:encode(iv),data:encode(data)}}
+async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));return validate(JSON.parse(new TextDecoder().decode(plain)))}
+function password(){if(!crypto.subtle)throw Error('Le chiffrement est indisponible dans cet environnement.');const p=$('pass').value;if(p.trim().length<12)throw Error('Choisis une phrase de passe d’au moins 12 caractères.');return p}
+$('backup').onclick=async()=>{
+  const b=$('backup');b.disabled=true;
+  try{if(blocked)throw Error('Journal indisponible.');const data=JSON.stringify(await protect(records,password()));if(data.length>7000000)throw Error('Sauvegarde trop volumineuse.');const name='journal-avf-'+day(Date.now())+'.avf';if(window.JournalAndroid)window.JournalAndroid.saveBackup(name,data);else{const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);tell('Sauvegarde chiffrée préparée.')} $('pass').value='';}
+  catch(e){tell(e.message)}finally{b.disabled=false}
+};
+window.backupResult=s=>tell(s);
+$('restore').onclick=async()=>{
+  const b=$('restore');b.disabled=true;
+  try{const f=$('restoreFile').files[0];if(!f||f.size>7100000)throw Error('Choisis un fichier de sauvegarde valide.');const pass=password();let imported;try{imported=await unprotect(JSON.parse(await f.text()),pass)}catch{throw Error('Phrase de passe incorrecte ou sauvegarde invalide.');}
+    const ids=new Set(records.map(r=>r.id)),active=current();const fresh=imported.filter(r=>!ids.has(r.id)).map(r=>active&&r.active?{...r,active:false}:r);
+    if(await commit([...records,...fresh])){tell(fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées.');$('pass').value='';$('restoreFile').value='';}
+  }catch(e){tell(e.message)}finally{b.disabled=false}
+};
+try{snapshot=localStorage.getItem(storageKey);if(snapshot!==null)records=validate(JSON.parse(snapshot));}catch{blocked=true}home();
+</script></body></html>

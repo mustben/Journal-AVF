@@ -1,0 +1,40 @@
+# Journal AVF
+
+Journal personnel pour noter des crises et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
+
+## Essayer la version 0.1.0
+
+- **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir `dist/Journal-AVF.apk` sur le téléphone. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
+- **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
+
+Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Préparer ma consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
+
+## Données et sauvegardes
+
+L’APK ne demande pas la permission Internet et ne synchronise rien. La base est dans le stockage privé de l’application Android ; elle n’a pas de mot de passe propre. Utiliser le verrouillage du téléphone. La sauvegarde système est désactivée : faire des sauvegardes `.avf` régulières avant une désinstallation ou un changement d’appareil. Choisir consciemment la destination dans le sélecteur système (local ou fournisseur éventuellement synchronisé). Une sauvegarde chiffrée requiert une phrase de passe distincte, jamais conservée par l’app. Une restauration fusionne les nouvelles fiches et conserve la version locale des fiches déjà présentes. Le PDF n’est pas chiffré.
+
+Git protège les **versions du code**, pas les données saisies. Ne jamais ajouter au dépôt des entrées réelles, un PDF de consultation, une sauvegarde ou une clé de signature. Le dépôt est local, sans dépôt distant configuré.
+
+## Développement
+
+- `design/maquette.html` : maquette d’origine.
+- `app/index.html` : interface et logique, sans dépendance externe.
+- `android/` : application Android et accès au sélecteur de fichiers / à l’impression.
+- `tests/smoke.js` : tests de parcours Chromium sur une copie de `app/index.html`. Exécuter `await smoke('start')`, recharger, `await smoke('end')`, recharger, puis `await smoke('report')` et `await smoke('backup')`. Partir d’un stockage de test vide.
+- `tools/build_android.py` : construction et signature de l’APK avec Python 3.9+, JDK 17, Android SDK Platform 35 et Build Tools 35.0.0.
+
+```text
+python tools/build_android.py --sdk <dossier-sdk> --java <dossier-jdk>
+```
+
+La clé de signature et sa phrase secrète sont dans `~/.journal-avf-signing/`, hors du dépôt. Les sauvegarder dans un emplacement protégé : il faut reprendre **la même clé** pour installer de nouvelles versions par-dessus l’app sans la désinstaller. Les fichiers de construction et l’APK sont ignorés par Git ; ils sont reproductibles à partir du code et de cette clé.
+
+## Revenir à une version du code
+
+```text
+git log --oneline --decorate
+git switch -c essai-ancienne-version <commit-ou-tag>
+git switch main
+```
+
+La branche de test n’efface aucune version. Pour annuler un changement de code sur `main` tout en gardant l’historique, utiliser `git revert <commit>` après vérification. Cela ne restaure pas les données du téléphone.
