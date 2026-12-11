@@ -1,0 +1,80 @@
+"""Test a disposable Android emulator exposing WebView DevTools; requires websockets."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+from urllib.request import urlopen
+from websockets.sync.client import connect
+
+READY = "document.getElementById('start')?.textContent || ''"
+
+
+def evaluate(ws, expression):
+    ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {
+        'expression': expression, 'returnByValue': True, 'awaitPromise': True}}))
+    while True:
+        msg = json.loads(ws.recv(timeout=10))
+        if msg.get('id') == 1:
+            if 'error' in msg or 'exceptionDetails' in msg['result']:
+                raise AssertionError(str(msg)[:1000])
+            return msg['result']['result'].get('value')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--adb', required=True)
+    p.add_argument('--serial', required=True)
+    p.add_argument('--apk', type=Path, required=True)
+    args = p.parse_args()
+    if not re.fullmatch(r'emulator-\d+', args.serial):
+        p.error('Only use on a dedicated, disposable emulator.')
+    pkg = 'local.journalavf'
+    def adb(*cmd):
+        return subprocess.check_output([args.adb, '-s', args.serial, *cmd], encoding='utf-8', errors='replace', timeout=40)
+    def launch(expected, body=None):
+        adb('shell', 'am', 'start', '-W', '-n', pkg+'/'+pkg+'.MainActivity')
+        target = ''
+        for _ in range(25):
+            try:
+                pid = adb('shell', 'pidof', pkg).strip()
+                if 'webview_devtools_remote_'+pid not in adb('shell', 'cat', '/proc/net/unix'):
+                    continue
+                port = adb('forward', 'tcp:0', 'localabstract:webview_devtools_remote_'+pid).strip()
+                try:
+                    with urlopen(f'http://127.0.0.1:{port}/json/list', timeout=2) as res:
+                        pages = json.load(res)
+                    if not pages:
+                        continue
+                    with connect(pages[0]['webSocketDebuggerUrl'], open_timeout=2) as ws:
+                        value = evaluate(ws, READY)
+                        err = evaluate(ws, "({title:document.title,error:(document.body?.innerText.match(/(?:net::)?ERR_[A-Z_]+/)||[])[0]})")
+                        target = f'{value!r} {err!r}'
+                        if 'ERR_' in target or 'Webpage not available' in target:
+                            break
+                        if expected in value:
+                            if body:
+                                body(ws)
+                            return
+                finally:
+                    adb('forward', '--remove', 'tcp:'+port)
+            except (OSError, subprocess.CalledProcessError):
+                pass
+            finally:
+                time.sleep(0.35)
+        raise AssertionError(f'Expected {expected!r}; WebView: {target}')
+    def start(ws):
+        assert evaluate(ws,'isSecureContext && Boolean(crypto.subtle)')
+        assert evaluate(ws,"(async()=>{await document.getElementById('start').onclick();return "+READY+";})()") == 'Terminer la crise'
+    print(adb('install', '-r', str(args.apk)).strip())
+    print(adb('shell', 'pm', 'clear', pkg).strip())
+    launch('Crise en cours', start)
+    print('Main screen rendered; secure origin and quick entry verified', flush=True)
+    adb('shell', 'am', 'force-stop', pkg)
+    launch('Terminer la crise')
+    print('Active attack persisted after a force-stop', flush=True)
+
+
+if __name__ == '__main__':
+    main()

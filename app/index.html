@@ -13,6 +13,12 @@
 'use strict';
 window.__errs=[];addEventListener('error',e=>window.__errs.push(String(e.message)));
 const $=id=>document.getElementById(id), storageKey='journal-avf-v1';
+const nativeStore=window.JournalAndroid;
+const readStored=()=>nativeStore?nativeStore.readJournal()??localStorage.getItem(storageKey):localStorage.getItem(storageKey);
+function writeStored(raw){
+  if(!nativeStore){localStorage.setItem(storageKey,raw);return;}
+  if(!nativeStore.writeJournal(raw))throw Error('Écriture locale impossible');
+}
 const dateText=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short'}).format(t);
 const dateOnly=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'}).format(t);
 const timeText=t=>new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(t);
@@ -38,8 +44,8 @@ async function commit(next){
   if(blocked){tell('Le stockage local est indisponible. Aucune modification enregistrée.');return false}
   const expected=snapshot;
   const write=()=>{
-    if(localStorage.getItem(storageKey)!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
-    const clean=validate(next), raw=JSON.stringify(clean);localStorage.setItem(storageKey,raw);records=clean;snapshot=raw;return true;
+    if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
+    const clean=validate(next), raw=JSON.stringify(clean);writeStored(raw);records=clean;snapshot=raw;return true;
   };
   try{
     if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid)throw e;}}
@@ -119,5 +125,5 @@ $('restore').onclick=async()=>{
     if(await commit([...records,...fresh])){tell(fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées.');$('pass').value='';$('restoreFile').value='';}
   }catch(e){tell(e.message)}finally{b.disabled=false}
 };
-try{snapshot=localStorage.getItem(storageKey);if(snapshot!==null)records=validate(JSON.parse(snapshot));}catch{blocked=true}home();
+try{snapshot=readStored();if(snapshot!==null)records=validate(JSON.parse(snapshot));}catch{blocked=true}home();
 </script></body></html>

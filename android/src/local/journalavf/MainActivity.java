@@ -61,6 +61,12 @@ public final class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) { return true; }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
+                // Serve the packaged document directly under its stable, secure origin.
+                // Do not fall back to a real network request for any URL.
+                if (request.isForMainFrame() && "GET".equals(request.getMethod()) && APP.equals(request.getUrl().toString())) {
+                    try { return new WebResourceResponse("text/html", "UTF-8", getAssets().open("index.html")); }
+                    catch (IOException ignored) { /* Fail closed below. */ }
+                }
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", java.util.Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
             }
         });
@@ -77,17 +83,7 @@ public final class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "JournalAndroid");
         setContentView(web);
-        // Provide the initial document directly; the stable HTTPS origin scopes
-        // Web Storage and Web Crypto without initiating a network request.
-        try (java.io.InputStream in = getAssets().open("index.html")) {
-            java.io.ByteArrayOutputStream html = new java.io.ByteArrayOutputStream();
-            byte[] chunk = new byte[4096];
-            for (int n; (n = in.read(chunk)) != -1;) html.write(chunk, 0, n);
-            web.loadDataWithBaseURL(APP, html.toString("UTF-8"), "text/html", "UTF-8", null);
-        } catch (IOException e) {
-            Toast.makeText(this, "Impossible d’ouvrir le journal.", Toast.LENGTH_LONG).show();
-            finish();
-        }
+        web.loadUrl(APP);
     }
 
     private static boolean supportedWebView() {
@@ -108,6 +104,13 @@ public final class MainActivity extends Activity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
     private final class Bridge {
+        @JavascriptInterface public String readJournal() {
+            return getSharedPreferences("avf-journal", MODE_PRIVATE).getString("records", null);
+        }
+        @JavascriptInterface public boolean writeJournal(String json) {
+            return json != null && json.length() <= 33000000 && getSharedPreferences("avf-journal", MODE_PRIVATE)
+                    .edit().putString("records", json).commit();
+        }
         @JavascriptInterface public void saveBackup(String name, String data) {
             runOnUiThread(() -> {
                 if (pendingBackup || data == null || data.length() > 7000000 || name == null || !name.matches("journal-avf-[0-9-]+\\.avf")) return;
