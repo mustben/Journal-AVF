@@ -1,10 +1,17 @@
 # Journal AVF
 
-Journal personnel pour noter des crises et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
+Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
+
+**Version de référence : `v0.3.0`.** Le code le plus récent et les documents de reprise sont sur `feature/v0.3-consultation` ; `main` est restée à `v0.1.1`.
+
+- [Historique des versions](CHANGELOG.md)
+- [Reprendre le projet avec une autre IA](AGENTS.md)
+- [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
+- [Préparer une publication GitHub](docs/GITHUB.md)
 
 ## Essayer la version 0.3.0
 
-- **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir `dist/Journal-AVF.apk` sur le téléphone. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
+- **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir l’APK signé sur le téléphone (pour une compilation locale, `dist/Journal-AVF.apk`). L’APK n’est pas livré avec un clone Git. Pour une mise à jour, installer par-dessus l’app existante, sans la désinstaller. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
 Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
@@ -37,14 +44,14 @@ Git protège les **versions du code**, pas les données saisies. Ne jamais ajout
 python tools/build_android.py --sdk <dossier-sdk> --java <dossier-jdk>
 ```
 
-La clé de signature et sa phrase secrète sont dans `~/.journal-avf-signing/`, hors du dépôt. Les sauvegarder dans un emplacement protégé : il faut reprendre **la même clé** pour installer de nouvelles versions par-dessus l’app sans la désinstaller. Les fichiers de construction et l’APK sont ignorés par Git ; ils sont reproductibles à partir du code et de cette clé.
+Par défaut, la clé de signature et sa phrase secrète se trouvent dans `~/.journal-avf-signing/`, hors du dépôt. Les sauvegarder dans un emplacement protégé : il faut reprendre **la même clé** pour installer de nouvelles versions par-dessus l’app sans la désinstaller. Les fichiers de construction et l’APK sont ignorés par Git ; l’APK peut être reconstruit avec le script et la chaîne d’outils indiquée.
 
 ## Revenir à une version du code
 
 ```text
 git log --oneline --decorate
 git switch -c essai-ancienne-version <commit-ou-tag>
-git switch main
+git switch -
 ```
 
-La branche de test n’efface aucune version. Pour annuler un changement de code sur `main` tout en gardant l’historique, utiliser `git revert <commit>` après vérification. Cela ne restaure pas les données du téléphone.
+La branche de test n’efface aucune version. Pour annuler un changement de code tout en gardant l’historique, utiliser `git revert <commit>` après vérification. Cela ne restaure pas les données du téléphone.
