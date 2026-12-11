@@ -17,8 +17,8 @@ Après avoir créé le dépôt privé et vérifié son propriétaire, exécuter 
 git status --short --branch
 git remote -v
 git remote add origin https://github.com/VOTRE-COMPTE/Journal-AVF.git
-git push -u origin feature/v0.3-consultation
+git push -u origin main
 git push origin tag v0.3.0
 ```
 
-Si `origin` existe déjà, vérifier sa destination avant toute action plutôt que de l’écraser. Ne pas utiliser `--all`, `--mirror` ou `--force` pour publier. Sur GitHub, vérifier que les bons fichiers sont visibles sur `feature/v0.3-consultation`, idéalement choisie comme branche par défaut du dépôt de reprise. Le tag `v0.3.0` pointe sur le code livré ; la documentation de passation est sur la branche, dans un commit ultérieur. `main` contient encore `v0.1.1` ; ne pas la pousser comme version actuelle ni la fusionner sans décision explicite.
+Si `origin` existe déjà, vérifier sa destination avant toute action plutôt que de l’écraser. Ne pas utiliser `--all`, `--mirror` ou `--force` pour publier. Sur GitHub, vérifier que les bons fichiers sont visibles sur `main` et que cette branche est la branche par défaut. Le tag `v0.3.0` pointe sur le code livré ; la documentation de passation est sur `main`, dans des commits ultérieurs.

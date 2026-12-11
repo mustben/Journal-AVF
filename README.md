@@ -2,7 +2,7 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence : `v0.3.0`.** Le code le plus récent et les documents de reprise sont sur `feature/v0.3-consultation` ; `main` est restée à `v0.1.1`.
+**Version de référence : `v0.3.0`.** Pour reprendre le projet, partir de `main`. Le tag `v0.3.0` pointe sur le code de l’APK livré ; la documentation de reprise a été ajoutée ensuite.
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
