@@ -1,6 +1,6 @@
 # Préparer une publication GitHub
 
-Le dépôt distant `origin` est [mustben/Journal-AVF](https://github.com/mustben/Journal-AVF). La branche de référence est `main`. Le tag `v0.5.0` identifie la version testée. Toute nouvelle publication nécessite un accord explicite.
+Le dépôt distant `origin` est [mustben/Journal-AVF](https://github.com/mustben/Journal-AVF). La branche de référence est `main`. Le tag `v0.6.0` identifie la version testée. Toute nouvelle publication nécessite un accord explicite.
 
 ## Contrôles préalables
 
@@ -11,11 +11,11 @@ Le dépôt distant `origin` est [mustben/Journal-AVF](https://github.com/mustben
 
 ## Publier une version approuvée
 
-Vérifier la destination avec `git remote -v`, puis contrôler les commits à envoyer et la disponibilité du nouveau tag. Après intégration locale sur `main`, envoyer ensemble la branche et le nouveau tag. Exemple pour la version 0.5.0 uniquement.
+Vérifier la destination avec `git remote -v`, puis contrôler les commits à envoyer et la disponibilité du nouveau tag. Après intégration locale sur `main`, envoyer ensemble la branche et le nouveau tag. Exemple pour la version 0.6.0 uniquement.
 
 ```bash
-git push --atomic origin main refs/tags/v0.5.0
-git ls-remote origin refs/heads/main refs/tags/v0.5.0
+git push --atomic origin main refs/tags/v0.6.0
+git ls-remote origin refs/heads/main refs/tags/v0.6.0
 ```
 
 Ne pas utiliser `--all`, `--mirror` ou `--force`. Ne jamais déplacer un tag existant.

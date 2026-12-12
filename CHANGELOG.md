@@ -1,13 +1,15 @@
 # Journal des versions
 
-## [0.6.0] — en test local
+## [0.6.0] — 12 décembre 2026
+
+- Version testée et validée par l’utilisateur.
 
 - Analyse regroupe Statistiques, Consultations et PDF. Carnet de rendez-vous, questions et observations. Nouveau format 4 en présence du carnet.
 - PDF avec graphiques, calendrier et mise en page mémorisés. Annexe, traitements, notes et rubriques des rendez-vous sélectionnés indépendamment pour chaque export.
 - Aperçu avant restauration, dédoublonnage par identifiant, comparaison et choix par fiche, gestion de deux crises ouvertes et annulation avant confirmation.
 - Icône B3 au trait ambre, démarrage et widget assortis, transitions respectant la réduction des animations.
 - Tests sur émulateur Android 14 en mode avion, données fictives. Installation par-dessus la 0.5.0, saisie rapide, arrêts forcés, calendrier, traitements, carnet, chiffrement et restauration, conflits mixtes et annulation, routage du widget. Import d’un fichier fictif 0.4.0 en conservant le carnet. Présentation compacte et calendrier conservés après arrêt forcé, notes décochées.
-- Signature et alignement vérifiés. PDF Android de deux pages A4 relu et rendu visuellement. Questions, traitements et annexe inclus, observations, intitulé du rendez-vous et notes exclus. Aucun essai sur téléphone physique pour cette version.
+- Signature et alignement vérifiés. PDF Android de deux pages A4 relu et rendu visuellement. Questions, traitements et annexe inclus, observations, intitulé du rendez-vous et notes exclus.
 
 ## [0.5.0] — 12 décembre 2026
 
