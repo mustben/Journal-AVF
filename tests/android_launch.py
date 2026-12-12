@@ -30,6 +30,7 @@ def main():
     p.add_argument('--upgrade-from', type=Path, help='Reinstall this older APK on the disposable emulator first.')
     p.add_argument('--v3', action='store_true', help='Verify widget routing and start Android’s PDF print flow.')
     p.add_argument('--v4', action='store_true', help='Run calendar, reporting and open entry tests on disposable data.')
+    p.add_argument('--v5', action='store_true', help='Verify treatments, reporting and persistence.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -92,6 +93,17 @@ def main():
             assert evaluate(ws, script + '\nverifyV4()')
         launch('Terminer la crise', verify_v4)
         print('Calendar, ranges, missing end time and coverage verified', flush=True)
+    if args.v5:
+        def verify_v5(ws):
+            script = Path(__file__).with_name('treatments.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyTreatments()')
+        launch('Terminer la crise', verify_v5)
+        adb('shell', 'am', 'force-stop', pkg)
+        def verify_reload(ws):
+            assert evaluate(ws, "treatments.doses.length===2 && treatments.library[0].archived && current().id===treatments.doses[0].link")
+            assert evaluate(ws, "commit(records,calmDays,{library:[],doses:[]})")
+        launch('Terminer la crise', verify_reload)
+        print('Treatments, backup, reporting and reload verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):

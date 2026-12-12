@@ -31,15 +31,65 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
 #history-title{margin:20px 0 8px}
 }
 @media print{.ranges,#breakdown{display:none!important}}
+@media screen{
+  :root[data-theme=black]{--base:#000;--card:#101010;--line:#393634}
+  :root[data-theme=light]{color-scheme:light;--base:#fff9f1;--card:#fff;--line:#d5c6b7;--mint:#99420c;--accent-bg:#ffe5ce;--muted:#715c4c;--ink:#302015}
+  [data-theme=light] :is(button,input,textarea,select){background:var(--card);color:var(--ink)}
+  [data-theme=light] .primary{background:var(--mint);color:white}
+  [data-theme=light] #grid .calm{background:#d7f0dc;color:#175836}
+  [data-theme=light] .bars i{background:var(--mint)}
+  #bottom{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding-inline:4px}
+  #bottom button{font-size:clamp(10px,2.7vw,12px);min-height:60px;border-radius:14px}
+  #bottom svg{width:21px;height:21px}
+  select,input[type=search],#dose-form input:not([type=checkbox]),#fav-name{display:block;width:100%;min-width:0;background:var(--base);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:10px;margin:6px 0;min-height:46px}
+  #dose-form,.insight,.fav-row,#related,#favorites button,.row{overflow-wrap:anywhere}
+  #dose-form{scroll-margin:20px}
+  #meds .card,.insight,#settings .card{margin:14px 0}
+  .fav-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}
+  .fav-row strong{width:100%}
+  #favorites button{font-size:14px;min-height:44px;color:var(--mint);border-color:var(--mint)}
+  .running .hero{border-color:var(--mint);background:linear-gradient(145deg,var(--accent-bg),var(--card) 67%)}
+  .running #last-attack{font-size:clamp(36px,12vw,62px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:10px 0}
+  .running #start{min-height:76px;font-size:21px}
+  .running #quick-dose{min-height:55px}
+
+  .comparison{display:grid;grid-template-columns:1.4fr 1fr 1fr;font-size:14px;font-variant-numeric:tabular-nums}
+  .comparison span{border-bottom:1px solid var(--line);padding:9px 2px;text-align:right}
+  .comparison span:nth-child(3n+1){text-align:left;color:var(--muted)}
+  .comparison span:nth-child(3n+2){color:var(--mint);font-weight:bold}
+  .meter{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:14px 0;background:linear-gradient(var(--line),var(--line)) bottom/100% 5px no-repeat;font-size:14px}
+  .meter i{height:5px;border-radius:8px;background:var(--mint);grid-column:1/-1}
+  .meter small{grid-column:1;grid-row:2;color:var(--muted)}
+  .scrollchart{max-height:350px;overflow:auto;padding-right:6px}
+  .large :is(p,label,summary,.meter,.row .meta,.hint,button,input,textarea,select){font-size:18px}
+  .large .chips button{font-size:15px}
+  #grid button:disabled{opacity:.42}
+  .year-row{display:grid;grid-template-columns:40px repeat(31,minmax(0,1fr));gap:2px;margin:3px 0;font-size:11px;align-items:center}
+  .year-row i{height:14px;background:var(--line);border-radius:2px}
+  .year-row .quiet{background:#4b9e79}
+  .year-row .one{background:#efac58}
+  .year-row .many{background:#eb6246}
+  .year-row .future{background:transparent}
+}
+@media print{#insights,.screen-only,#dates,#meds{display:none!important}}
+@media screen{
+  #feedback{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:12px;right:12px;z-index:5;display:flex;align-items:center;gap:8px;max-width:570px;max-height:36vh;overflow:auto;margin:auto;padding:10px 12px;border:1px solid var(--mint);border-radius:16px;background:var(--card);box-shadow:0 6px 26px #0004}
+  #feedback .status{margin:0;flex:1;font-size:14px}
+  #feedback button{margin:0;min-width:40px;padding:8px}
+  #feedback #dismiss{font-size:20px}
+  #dose-form input[type=datetime-local]{min-height:50px}
+  .meter.unknown{background:none;color:var(--muted)}
+}
+@media print{#feedback{display:none!important}}
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
 <section id="home">
-  <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button class="full" id="past">Noter une crise passée</button></div>
+  <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button id="quick-dose" class="full" hidden>＋ Noter une prise</button><button class="full" id="past">Noter une crise passée</button></div>
   <section class="week" aria-labelledby="week-title"><h2 id="week-title">Les 7 derniers jours</h2><div class="stats">
     <div><strong id="week-count">0</strong><span>Crises notées</span></div><div><strong id="week-pain">—</strong><span>Intensité moy.</span></div><div><strong id="week-duration">—</strong><span>Durée moy.</span></div>
   </div><div class="trend"><h3>Crises par jour</h3><ol class="bars" id="week-bars" aria-label="Crises par jour sur sept jours"></ol></div></section>
   <button class="full" id="trends">Statistiques par période →</button>
-  <h2>Calendrier</h2>
+  </section><section id="dates" hidden><h1>Calendrier</h1>
   <div class="card" id="calendar">
     <div class="month-head"><button id="prev" aria-label="Mois précédent">‹</button><strong id="month" aria-live="polite"></strong><button id="next" aria-label="Mois suivant">›</button></div>
     <div id="grid"></div>
@@ -47,19 +97,22 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     <button id="today" class="full">Aujourd’hui</button>
   </div>
   <div class="card day-state"><label for="calm-date">État d’une journée</label><input id="calm-date" type="date"><strong id="calm-state" role="status">Non renseigné</strong><button id="calm-action" type="button">Confirmer : aucune crise</button></div>
-  <h2 id="history-title">Historique</h2><button id="all" hidden>Tout afficher</button><div id="history"></div>
+  <h2 id="history-title">Historique</h2><button id="all" hidden>Tout afficher</button><label>Rechercher dans les fiches<input type="search" id="query" placeholder="Symptôme, traitement, note…"></label>
+  <div class="pair"><label>Côté<select id="side-filter"><option value="">Tous</option><option>Gauche</option><option>Droite</option><option>Des deux côtés</option></select></label>
+  <label>Intensité minimale<select id="min-pain"><option value="">Toutes</option></select></label></div>
+  <button id="reset-filter" class="full">Effacer les filtres</button><div id="history"></div>
 </section>
 <section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p>
   <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check" id="unknown-wrap" hidden><input type="checkbox" id="unknown-end"> Clôturer sans heure de fin</label><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
     <fieldset class="options"><legend>Côté de la douleur</legend><div class="chips" id="side-choices"></div><input id="side" type="hidden"></fieldset>
     <fieldset class="options"><legend>Intensité (0 à 10)</legend><div class="chips" id="pain-choices"></div><input id="pain" type="hidden"><p class="hint" id="pain-hint">Non renseignée</p></fieldset>
     <fieldset class="options"><legend>Symptômes associés</legend><div class="chips" id="symptom-choices"></div><label>Note libre<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label></fieldset>
-    <details><summary>Traitement et soulagement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
+    <div id="related" class="hint"></div><details><summary>Traitement et soulagement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
     <button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
 <section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Statistiques et consultation</h1><p>Choisis la période et vérifie l’aperçu avant de partager.</p><div class="ranges"><button data-days="7">7 j</button><button data-days="30">30 j</button><button data-days="90">90 j</button><button data-days="180">180 j</button><button data-days="365">365 j</button></div>
   <div class="pair"><label>Du<input id="from" type="date"></label><label>Au<input id="to" type="date"></label></div>
-  <div class="card" id="breakdown" aria-live="polite"></div><label class="check"><input type="checkbox" id="detail-toggle"> Inclure les fiches en annexe</label>
-  <label class="check" id="notes-option" hidden><input type="checkbox" id="notes-toggle"> Inclure les symptômes et les notes libres</label>
+  <div class="card" id="breakdown" aria-live="polite"></div><div id="insights"></div><h2 class="screen-only">Préparer le PDF</h2><label class="check"><input type="checkbox" id="detail-toggle"> Inclure les fiches en annexe</label>
+  <label class="check" id="notes-option" hidden><input type="checkbox" id="notes-toggle"> Inclure symptômes, prises associées et notes libres</label>
   <div class="paper"><div class="eyebrow">Journal AVF · Document personnel</div><h2>Journal des crises — résumé de consultation</h2><p id="period"></p>
     <div class="summary-grid" aria-label="Chiffres clés">
       <div><strong id="total"></strong><span>Crises notées</span></div><div><strong id="documented"></strong><span>Jours documentés</span></div>
@@ -70,12 +123,43 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     <p class="subtle">Un jour non renseigné ne signifie pas un jour sans crise. Ces données proviennent du journal personnel et ne constituent pas un diagnostic.</p>
     <section class="appendix" id="appendix" hidden><h3>Annexe — fiches de crise</h3><p class="subtle" id="appendix-note"></p><table class="report-table" id="report-table"><thead><tr><th scope="col">Début / durée</th><th scope="col">Détails notés</th></tr></thead><tbody></tbody></table></section>
   </div><button class="primary full" id="print">Imprimer / enregistrer en PDF</button><p class="subtle">Un PDF n’est pas chiffré. Tu décides où l’enregistrer et à qui le transmettre.</p></section>
-<section id="settings" hidden><button class="topback" data-home>← Journal</button><h1>Sauvegardes</h1><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Restaurer (fusionner avec le journal)</button></section>
-<p class="status" id="status" role="status" aria-live="polite"></p>
+<section id="meds" hidden>
+  <h1>Traitements</h1>
+  <div class="card">
+    <div class="eyebrow">Saisie personnelle</div>
+    <div id="favorites" class="chips"></div>
+    <button class="primary full" id="new-dose">＋ Noter une prise</button>
+    <form id="dose-form" hidden>
+      <label>Nom du traitement<input id="drug" maxlength="80" required></label>
+      <div><label>Type<select id="kind"><option>Crise</option><option>Fond</option></select></label>
+      <label>Date et heure<input type="datetime-local" id="taken" required></label></div>
+      <label>Associer à une crise<select id="linked"></select></label>
+      <div class="pair"><label>Quantité<input id="amount" maxlength="30" inputmode="decimal"></label><label>Unité<input id="unit" maxlength="30"></label></div>
+      <label>Soulagement ressenti<select id="outcome"><option value="">Non renseigné</option><option>Aucun</option><option>Partiel</option><option>Complet</option></select></label>
+      <label>Délai observé (minutes)<input id="delay" inputmode="numeric" pattern="[0-9]{0,6}" maxlength="6"></label>
+      <label class="check"><input type="checkbox" id="star"> Ajouter aux favoris</label>
+      <button class="primary full">Enregistrer la prise</button>
+      <button type="button" id="cancel-dose">Annuler</button>
+      <button type="button" id="delete-dose">Supprimer la prise</button>
+    </form>
+  </div>
+  <details class="card"><summary>Gérer mes favoris</summary>
+    <form id="library-form"><label>Nom<input id="fav-name" maxlength="80" required></label>
+    <label>Type<select id="fav-kind"><option>Crise</option><option>Fond</option></select></label>
+    <button class="full" id="save-fav">Ajouter un favori</button></form>
+    <div id="library"></div>
+  </details>
+  <h2>Historique des prises</h2><div id="dose-list"></div>
+</section>
+<section id="settings"  hidden><button class="topback" data-home>← Journal</button><h1>Réglages</h1><div class="card"><label>Apparence<select id="theme"><option value="dark">Ambre</option><option value="black">Noir AMOLED</option><option value="light">Clair</option></select></label>
+<label class="check"><input type="checkbox" id="large"> Agrandir le texte</label></div><h2>Sauvegardes</h2><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Restaurer (fusionner avec le journal)</button></section>
+<div id="feedback" hidden><span class="status" id="status" role="status" aria-live="polite"></span><button id="undo" hidden>Annuler</button><button id="dismiss" aria-label="Fermer">×</button></div>
 <nav class="bottom" id="bottom" aria-label="Navigation principale">
   <button id="follow" aria-controls="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>Suivi</button>
-  <button id="consult" aria-controls="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>Consultation</button>
-  <button id="prefs" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M12 3v11m-4-4 4 4 4-4"/></svg>Sauvegardes</button>
+  <button id="agenda" aria-controls="dates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v5m10-5v5M3 11h18"/></svg>Calendrier</button>
+  <button id="therapy" aria-controls="meds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l6-6a5.65 5.65 0 018 8l-6 6a5.65 5.65 0 01-8-8ZM8 8l8 8"/></svg>Prises</button>
+  <button id="consult"  aria-controls="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>Stats & PDF</button>
+  <button id="prefs" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6h16v-6M12 3v11m-4-4 4 4 4-4"/></svg>Réglages</button>
 </nav></main>
 <script>
 'use strict';
@@ -95,11 +179,29 @@ const day=t=>local(t).slice(0,10), minutes=(a,b)=>Math.round((b-a)/60000);
 const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<253402250000000;
 const texts=['symptoms','treatment','relief'];
 let records=[],calmDays=Object.create(null),editing=null,blocked=false,snapshot=null;
-function tell(s=''){ $('status').textContent=s; }
+let feedbackTimeout;
+function tell(s='',undo=null){
+  clearTimeout(feedbackTimeout);
+  $('status').textContent=s;
+  $('feedback').hidden=!s;
+  $('undo').hidden=!undo;
+  $('undo').onclick=undo;
+  if(s)feedbackTimeout=setTimeout(()=>tell(),undo?15000:12000);
+}
+$('dismiss').onclick=()=>tell();
+function offerUndo(before,refresh){
+  const after=snapshot;
+  tell('Suppression enregistrée.',async()=>{
+    if(snapshot!==after){tell('Le journal a changé. Annulation impossible.');return}
+    if(await commit(before.records,before.calmDays,before.treatments)){
+      refresh();tell('Suppression annulée.');
+    }
+  });
+}
 function show(id){
-  for(const name of ['home','edit','report','settings']) $(name).hidden=name!==id;
+  for(const name of ['home','edit','report','settings','dates','meds']) $(name).hidden=name!==id;
   $('bottom').hidden=id==='edit';
-  for(const [button,page] of [['follow','home'],['consult','report'],['prefs','settings']]){
+  for(const [button,page] of [['follow','home'],['agenda','dates'],['therapy','meds'],['consult','report'],['prefs','settings']]){
     if(page===id)$(button).setAttribute('aria-current','page');else $(button).removeAttribute('aria-current');
   }
   tell();window.scrollTo(0,0);
@@ -116,23 +218,50 @@ function validate(list){
   });
 }
 const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+// Preserve names as recorded, even if a favorite is renamed later.
+let treatments={library:[],doses:[]};
+const kinds=['Crise','Fond'],outcomes=['','Aucun','Partiel','Complet'];
+function validateTreatments(data){
+  const ids=new Set();
+  function items(rows,dose){
+    if(!Array.isArray(rows)||rows.length>20000)throw Error('Liste invalide');
+    return rows.map(row=>{
+      const {id,name,kind}=row;
+      if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(id)||ids.has(id)||
+         typeof name!=='string'||!name.trim()||name.length>80||!kinds.includes(kind))throw Error('Traitement invalide');
+      ids.add(id);
+      if(!dose){
+        if(typeof row.archived!=='boolean')throw Error('Favori invalide');
+        return {id,name,kind,archived:row.archived};
+      }
+      const {at,amount,unit,outcome,delay,link}=row;
+      if(!validTime(at)||![amount,unit].every(v=>typeof v==='string'&&v.length<=30)||
+         !outcomes.includes(outcome)||typeof delay!=='string'||!/^\d{0,6}$/.test(delay)||
+         typeof link!=='string'||!/^[a-zA-Z0-9-]{0,80}$/.test(link))throw Error('Prise invalide');
+      return {id,name,kind,at,amount,unit,outcome,delay,link};
+    });
+  }
+  return {library:items(data.library,false),doses:items(data.doses,true)};
+}
 function parseJournal(payload){
-  if(Array.isArray(payload))return {records:validate(payload),calm:Object.create(null)};
-  if(payload?.version!==2||!payload.calm||typeof payload.calm!=='object'||Array.isArray(payload.calm))throw Error('Format de journal invalide');
+  const meds=payload?.version===3?validateTreatments(payload.treatments):{library:[],doses:[]};
+  if(Array.isArray(payload))return {records:validate(payload),calm:Object.create(null),meds};
+  if(![2,3].includes(payload?.version)||!payload.calm||typeof payload.calm!=='object'||Array.isArray(payload.calm))throw Error('Format de journal invalide');
   const entries=Object.entries(payload.calm);
   if(entries.length>20000||entries.some(([d,v])=>!validDay(d)||v!==true))throw Error('Jours calmes invalides');
   const clean=validate(payload.records),calm=Object.assign(Object.create(null),payload.calm);
   for(const r of clean)delete calm[day(r.start)];
-  return {records:clean,calm};
+  return {records:clean,calm,meds};
 }
-const journalPayload=(list,calm)=>Object.keys(calm).length?{version:2,records:list,calm}:list;
-async function commit(next,nextCalm=calmDays){
+const journalPayload=(list,calm,meds=treatments)=>meds.library.length||meds.doses.length?
+  {version:3,records:list,calm,treatments:meds}:Object.keys(calm).length?{version:2,records:list,calm}:list;
+async function commit(next,nextCalm=calmDays,meds=treatments){
   if(blocked){tell('Le stockage local est indisponible. Aucune modification enregistrée.');return false}
   const expected=snapshot;
   const write=()=>{
     if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
-    const clean=parseJournal(journalPayload(next,nextCalm)),raw=JSON.stringify(journalPayload(clean.records,clean.calm));
-    writeStored(raw);records=clean.records;calmDays=clean.calm;snapshot=raw;return true;
+    const clean=parseJournal(journalPayload(next,nextCalm,meds)),raw=JSON.stringify(journalPayload(clean.records,clean.calm,clean.meds));
+    writeStored(raw);records=clean.records;calmDays=clean.calm;treatments=clean.meds;snapshot=raw;return true;
   };
   try{
     if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid)throw e;}}
@@ -147,14 +276,14 @@ const decimal=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
 const weekday=new Intl.DateTimeFormat('fr-FR',{weekday:'short'});
 let lastDashboardDay;
 function refreshDashboard(){
-  if(!$('home').hidden&&lastDashboardDay!==day(Date.now())){
+  if((!$('home').hidden||!$('dates').hidden)&&lastDashboardDay!==day(Date.now())){
     const today=day(Date.now());
     if($('calm-date').value===lastDashboardDay&&!filterDay){
       $('calm-date').value=today;monthStart=today.slice(0,7)+'-01';
     }
     $('calm-date').max=today;
     renderDay();
-    dashboard([...records].sort((a,b)=>b.start-a.start),current());
+    dashboard([...records].sort((a,b)=>b.start-a.start),current());tick();
   }
 }
 window.addEventListener('focus',refreshDashboard);
@@ -237,20 +366,25 @@ $('today').onclick=()=>pickDay(day(Date.now()));
 $('all').onclick=()=>{filterDay='';historyList()};
 function home(){
   show('home');const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
-  $('quick').textContent=active?'Début · '+dateText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
+  $('quick-dose').hidden=!active;
+  $('quick').textContent=active?(active.approx?'Début approximatif · ':'Début · ')+dateText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
-  dashboard(sorted,active);
-  $('calm-date').max=day(Date.now());if(!$('calm-date').value)$('calm-date').value=$('calm-date').max;
+  dashboard(sorted,active);tick();
+  $('calm-date').max=day(Date.now());if(!$('calm-date').value||$('calm-date').value>$('calm-date').max)$('calm-date').value=$('calm-date').max;
   monthStart=$('calm-date').value.slice(0,7)+'-01';
   filterDay='';
   renderDay();
   historyList();
 }
 function historyList(){
-  const sorted=records.filter(r=>!filterDay||day(r.start)===filterDay).sort((a,b)=>b.start-a.start);
+  const q=fold($('query').value.trim()),side=$('side-filter').value,min=$('min-pain').value;
+  const linked=new Set(treatments.doses.filter(d=>q&&fold(d.name).includes(q)).map(d=>d.link));
+  const sorted=records.filter(r=>(!filterDay||day(r.start)===filterDay)&&(!side||side===r.side)&&
+    (!min||(r.pain!==''&&Number(r.pain)>=Number(min)))&&
+    (!q||linked.has(r.id)||fold(texts.map(k=>r[k]).join(' ')).includes(q))).sort((a,b)=>b.start-a.start);
   $('history-title').textContent=filterDay?dateOnly(new Date(filterDay+'T12:00')):'Historique';
   $('all').hidden=!filterDay;
-  const h=$('history');h.replaceChildren();if(!sorted.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune crise enregistrée.';h.append(p)}
+  const h=$('history');h.replaceChildren();if(!sorted.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune fiche correspondante.';h.append(p)}
   for(const r of sorted){
     const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('span'),score=document.createElement('span');
     b.className='row';title.textContent=(r.approx?'≈ ':'')+dateText(r.start);meta.className='meta';score.className='intensity';
@@ -300,6 +434,7 @@ function openEdit(r){
   const lines=(r?.symptoms??'').split('\n');
   for(const b of $('symptom-choices').children)b.setAttribute('aria-pressed',String(lines.includes(b.dataset.symptom)));
   $('symptoms').value=lines.filter(line=>!symptomOptions.includes(line)).join('\n');
+  $('related').textContent=r?treatments.doses.filter(d=>d.link===r.id).map(doseText).join(' · '):'';
   $('unknown-wrap').hidden=!r?.active;
   $('end').disabled=false;
   $('remove').hidden=!r;
@@ -346,7 +481,13 @@ $('entry').onsubmit=async e=>{
     side:$('side').value,pain:$('pain').value,symptoms:symptomText,treatment:$('treatment').value.trim(),relief:$('relief').value.trim()};
   if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r])){home();tell('Fiche enregistrée sur cet appareil.');}
 };
-$('remove').onclick=async()=>{if(editing&&confirm('Supprimer définitivement cette crise du journal ?')&&await commit(records.filter(x=>x.id!==editing.id)))home()};
+$('remove').onclick=async()=>{
+  const before={records,calmDays,treatments};
+  if(editing&&confirm('Supprimer la fiche ? Les prises associées resteront dans leur historique.')&&
+    await commit(records.filter(x=>x.id!==editing.id),calmDays,{...treatments,doses:treatments.doses.map(d=>d.link===editing.id?{...d,link:''}:d)})){
+      home();offerUndo(before,home);
+    }
+};
 function range(days){
   const d=new Date();$('to').value=day(d);
   d.setDate(d.getDate()-days+1);$('from').value=day(d);
@@ -377,6 +518,8 @@ function report(){
       'Durée cumulée · '+duration+' ('+n+'/'+list.length+' fiches)<br>'+
       'Débuts de 6 h à 22 h · '+(list.length-night)+'<br>Débuts de 22 h à 6 h · '+night;
   }
+  $('insights').replaceChildren();
+  if(ok)insights(list,from,to,span,attacked,calm);
   $('durations').textContent=n?decimal.format((times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2)+' min':'—';
   $('pain-average').textContent=pains.length?decimal.format(pains.reduce((a,b)=>a+b,0)/pains.length)+'/10':'—';
   $('duration-basis').textContent='Durée médiane · '+n+'/'+list.length+' fiches';
@@ -393,7 +536,7 @@ function report(){
   const rowFor=r=>{const tr=document.createElement('tr'),when=document.createElement('td'),data=document.createElement('td');
     when.textContent=(r.approx?'≈ ':'')+dateText(r.start)+'\n'+(r.end===null?(r.active?'En cours':'Durée non notée'):minutes(r.start,r.end)+' min');
     const fields=[['Côté',r.side],['Intensité',r.pain!==''?r.pain+'/10':'']];
-    if(include)fields.push(['Symptômes et notes',r.symptoms],['Traitement',r.treatment],['Soulagement observé',r.relief]);
+    if(include)fields.push(['Symptômes et notes',r.symptoms],['Prises associées',treatments.doses.filter(d=>d.link===r.id).map(doseText).join('\n')],['Traitement',r.treatment],['Soulagement observé',r.relief]);
     for(const [label,value] of fields){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+' : ';p.append(strong,value||'—');data.append(p)}
     tr.append(when,data);return tr;};
   const rows=$('report-table').tBodies[0];rows.replaceChildren();if(detail&&ok)for(const r of list)rows.append(rowFor(r));
@@ -405,7 +548,7 @@ const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).joi
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyFor(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function protect(list,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(pass,salt),new TextEncoder().encode(JSON.stringify(list)));return {v:1,salt:encode(salt),iv:encode(iv),data:encode(data)}}
-async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));const payload=JSON.parse(new TextDecoder().decode(plain)),clean=parseJournal(payload);return journalPayload(clean.records,clean.calm)}
+async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));const payload=JSON.parse(new TextDecoder().decode(plain)),clean=parseJournal(payload);return journalPayload(clean.records,clean.calm,clean.meds)}
 function password(){if(!crypto.subtle)throw Error('Le chiffrement est indisponible dans cet environnement.');const p=$('pass').value;if(p.trim().length<12)throw Error('Choisis une phrase de passe d’au moins 12 caractères.');return p}
 $('backup').onclick=async()=>{
   const b=$('backup');b.disabled=true;
@@ -420,8 +563,314 @@ $('restore').onclick=async()=>{
     const merged=[...records,...fresh],occupied=new Set(merged.map(r=>day(r.start)));
     const addedDays=Object.keys(imported.calm).filter(d=>!occupied.has(d)&&!calmDays[d]);
     const next={...calmDays};for(const d of addedDays)next[d]=true;
-    if(await commit(merged,next)){tell(fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées. Jours calmes ajoutés : '+addedDays.length+'.');$('pass').value='';$('restoreFile').value='';}
+    const meds={};
+    for(const key of ['library','doses']){
+      const known=new Set(treatments[key].map(x=>x.id));
+      meds[key]=treatments[key].concat(imported.meds[key].filter(x=>!known.has(x.id)));
+    }
+    const added=meds.doses.length-treatments.doses.length;
+    if(await commit(merged,next,meds)){renderMeds();tell(added+' prise(s) ajoutée(s). '+fresh.length+' crise(s) ajoutée(s). Les fiches déjà présentes sont conservées. Jours calmes ajoutés : '+addedDays.length+'.');$('pass').value='';$('restoreFile').value='';}
   }catch(e){tell(e.message)}finally{b.disabled=false}
 };
-try{snapshot=readStored();if(snapshot!==null){const saved=parseJournal(JSON.parse(snapshot));records=saved.records;calmDays=saved.calm;}}catch{blocked=true}home();
+
+function element(tag,text,cls){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(cls)node.className=cls;
+  return node;
+}
+function action(text,fn){
+  const button=element('button',text);
+  button.type='button';
+  button.onclick=fn;
+  return button;
+}
+const fold=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+for(let i=0;i<=10;i++)$('min-pain').add(new Option(i+'/10',String(i)));
+for(const id of ['query','side-filter','min-pain'])$(id).oninput=historyList;
+$('reset-filter').onclick=()=>{
+  for(const id of ['query','side-filter','min-pain'])$(id).value='';
+  $('all').click();
+};
+$('agenda').onclick=()=>{show('dates');renderDay();historyList()};
+function tick(){
+  if($('home').hidden)return;
+  const r=current();
+  $('home').classList.toggle('running',!!r);
+  if(!r)return;
+  const t=Math.floor((Date.now()-r.start)/1000);
+  $('last-attack').textContent=t<0?'Vérifie le début':[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+setInterval(tick,1000);
+function appearance(){
+  document.documentElement.dataset.theme=$('theme').value;
+  document.documentElement.classList.toggle('large',$('large').checked);
+}
+try{
+  const prefs=JSON.parse(localStorage.getItem(storageKey+'-appearance')||'{}');
+  $('theme').value=prefs.theme||'dark';
+  $('large').checked=!!prefs.large;
+}catch{}
+appearance();
+$('theme').onchange=$('large').onchange=()=>{
+  appearance();
+  try{localStorage.setItem(storageKey+'-appearance',JSON.stringify({theme:$('theme').value,large:$('large').checked}))}
+  catch{tell('Apparence appliquée pour cette session seulement.')}
+};
+
+// Treatments are independent events. Link only when explicitly selected or opened from a crisis.
+const doseText=d=>[d.name,d.kind,dateText(d.at),[d.amount,d.unit].filter(Boolean).join(' '),
+  d.outcome&&'Soulagement : '+d.outcome,d.delay&&'Délai : '+d.delay+' min'].filter(Boolean).join(' · ');
+let editingDose=null,editingFavorite=null;
+const newId=()=>create(Date.now(),false).id;
+function renderMeds(){
+  $('dose-form').hidden=true;
+  $('library-form').closest('details').hidden=false;
+  $('new-dose').hidden=false;
+  $('dose-list').hidden=false;
+  $('dose-list').previousElementSibling.hidden=false;
+  $('library-form').reset();
+  editingFavorite=null;
+  $('save-fav').textContent='Ajouter un favori';
+  for(const id of ['favorites','library','dose-list'])$(id).replaceChildren();
+  for(const item of treatments.library){
+    if(!item.archived)$('favorites').append(action('★ '+item.name+' · '+item.kind,()=>{
+      if($('dose-form').hidden)editDose(null,item);
+      else{$('drug').value=item.name;$('kind').value=item.kind;}
+    }));
+    const row=element('div','','fav-row');
+    row.append(element('strong',item.name+' · '+item.kind),action('Modifier',()=>{
+      editingFavorite=item.id;
+      $('fav-name').value=item.name;
+      $('fav-kind').value=item.kind;
+      $('save-fav').textContent='Enregistrer les modifications';
+      $('fav-name').focus();
+    }),action(item.archived?'Réactiver':'Archiver',async()=>{
+      const library=treatments.library.map(x=>x.id===item.id?{...x,archived:!x.archived}:x);
+      if(await commit(records,calmDays,{...treatments,library}))renderMeds();
+    }));
+    $('library').append(row);
+  }
+  if(!treatments.doses.length)$('dose-list').append(element('p','Aucune prise enregistrée.','hint'));
+  const byId=new Map(records.map(r=>[r.id,r]));
+  for(const d of [...treatments.doses].sort((a,b)=>b.at-a.at)){
+    const row=action('',()=>editDose(d));
+    row.className='row';
+    const linked=byId.get(d.link);
+    row.append(element('strong',d.name),element('span',d.kind,'intensity'),
+      element('span',doseText(d).slice(d.name.length+d.kind.length+6),'meta'));
+    if(linked)row.append(element('span','Crise du '+dateText(linked.start),'meta'));
+    $('dose-list').append(row);
+  }
+}
+function editDose(d=null,favorite=null,link=''){
+  editingDose=d;
+  $('dose-form').reset();tell();
+  $('dose-form').hidden=false;
+  $('library-form').closest('details').hidden=true;
+  $('new-dose').hidden=true;
+  $('dose-list').hidden=true;
+  $('dose-list').previousElementSibling.hidden=true;
+  $('delete-dose').hidden=!d;
+  $('drug').value=d?.name??favorite?.name??'';
+  $('kind').value=d?.kind??favorite?.kind??'Crise';
+  $('taken').value=local(d?.at??Date.now());
+  $('linked').replaceChildren(new Option('Aucune association',''));
+  for(const r of [...records].sort((a,b)=>b.start-a.start)){
+    $('linked').add(new Option((r.active?'En cours · ':'')+dateText(r.start),r.id));
+  }
+  $('linked').value=d?.link??link;
+  for(const k of ['amount','unit','outcome','delay'])$(k).value=d?.[k]??'';
+  window.scrollTo(0,0);
+}
+$('therapy').onclick=()=>{show('meds');renderMeds()};
+$('quick-dose').onclick=()=>{$('therapy').click();editDose(null,null,current()?.id||'')};
+$('new-dose').onclick=()=>editDose();
+$('cancel-dose').onclick=renderMeds;
+$('delete-dose').onclick=async()=>{
+  const before={records,calmDays,treatments};
+  if(editingDose&&confirm('Supprimer cette prise ?')&&await commit(records,calmDays,{
+    ...treatments,doses:treatments.doses.filter(d=>d.id!==editingDose.id)
+  })){
+    renderMeds();offerUndo(before,renderMeds);
+  }
+};
+$('dose-form').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('drug').value.trim(),kind=$('kind').value;
+  if(!name){$('drug').focus();return}
+  const at=editingDose&&local(editingDose.at)===$('taken').value?editingDose.at:new Date($('taken').value).getTime();
+  if(!validTime(at)||at>Date.now()){tell('Vérifie la date de prise. Elle doit être passée.');return}
+  const dose={id:editingDose?.id??newId(),name,kind,at,link:$('linked').value};
+  for(const k of ['amount','unit','outcome','delay'])dose[k]=$(k).value.trim();
+  const doses=treatments.doses.filter(d=>d.id!==dose.id).concat(dose);
+  const library=[...treatments.library];
+  if($('star').checked){
+    const i=library.findIndex(f=>fold(f.name)===fold(name)&&f.kind===kind);
+    if(i<0)library.push({id:newId(),name,kind,archived:false});
+    else library[i]={...library[i],archived:false};
+  }
+  if(await commit(records,calmDays,{library,doses})){
+    renderMeds();
+    if(current()?.id===dose.link)home();
+    tell('Prise enregistrée.');
+  }
+};
+$('library-form').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('fav-name').value.trim(),kind=$('fav-kind').value;
+  if(!name){$('fav-name').focus();return}
+  const library=treatments.library.filter(f=>f.id!==editingFavorite);
+  if(library.some(f=>fold(f.name)===fold(name)&&f.kind===kind)){tell('Ce favori existe déjà, éventuellement dans les archives.');return}
+  library.push({id:editingFavorite||newId(),name,kind,archived:false});
+  if(await commit(records,calmDays,{...treatments,library}))renderMeds();
+};
+
+
+function summarize(rows){
+  const times=rows.filter(r=>r.end!==null).map(r=>(r.end-r.start)/60000).sort((a,b)=>a-b);
+  const pain=rows.filter(r=>r.pain!=='').map(r=>Number(r.pain));
+  const n=times.length;
+  return {count:rows.length,mean:pain.length?pain.reduce((a,b)=>a+b,0)/pain.length:null,
+    median:n?(times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2:null,
+    painN:pain.length,timeN:n};
+}
+function insights(list,from,to,span,attacked,calm){
+  const root=$('insights');
+  function panel(title){
+    const box=element('section','','card insight');
+    box.append(element('h3',title));root.append(box);return box;
+  }
+  function bars(target,values){
+    const max=Math.max(1,...values.map(v=>v[1]||0));
+    for(const [label,value,unit='',basis=''] of values){
+      const row=element('div','','meter');
+      if(value===null)row.classList.add('unknown');
+      const bar=element('i','');
+      bar.style.width=100*(value||0)/max+'%';
+      row.append(element('span',label),element('strong',value===null?'—':decimal.format(value)+unit),bar);
+      if(basis)row.append(element('small',basis));
+      target.append(row);
+    }
+  }
+  const previousStart=new Date(Date.parse(from)-span*86400000);
+  if(previousStart.getUTCFullYear()>0){
+    const start=previousStart.toISOString().slice(0,10);
+    const previous=records.filter(r=>day(r.start)>=start&&day(r.start)<from);
+    const days=new Set(previous.map(r=>day(r.start)));
+    for(const d of Object.keys(calmDays))if(d>=start&&d<from)days.add(d);
+    const comparison=panel('Comparaison');
+    const end=new Date(Date.parse(from)-86400000).toISOString().slice(0,10);
+    comparison.append(element('p','Période précédente du '+dateOnly(new Date(start+'T12:00'))+' au '+dateOnly(new Date(end+'T12:00')),'hint'));
+    const a=summarize(list),b=summarize(previous);
+    const table=element('div','','comparison');
+    const format=(v,u)=>v===null?'—':decimal.format(v)+u;
+    for(const row of [['','Choisie','Avant'],['Jours suivis',(attacked.size+calm)+'/'+span,days.size+'/'+span],
+        ['Crises notées',a.count,b.count],['Intensité moy.',format(a.mean,'/10'),format(b.mean,'/10')],
+        ['Durée médiane',format(a.median,' min'),format(b.median,' min')]]){
+      for(const value of row)table.append(element('span',String(value)));
+    }
+    comparison.append(table,element('p','Les jours sans saisie restent inconnus. Moyenne et médiane utilisent les seules valeurs renseignées.','hint'));
+    root.append(element('h2','Évolution'));
+    const box=panel(span<=14?'Par jour':span<=90?'Par tranche de 7 jours':'Par mois');
+    const select=element('select','');
+    select.setAttribute('aria-label','Indicateur du graphique');
+    select.add(new Option('Crises notées','count'));
+    select.add(new Option('Intensité moyenne','mean'));
+    select.add(new Option('Durée médiane','median'));
+    const chart=element('div','','scrollchart');
+    box.append(select,chart);
+    const groups=new Map();
+    function group(d){
+      if(span>90)return d.slice(0,7);
+      if(span<=14)return d;
+      return new Date(Date.parse(from)+Math.floor((Date.parse(d)-Date.parse(from))/604800000)*604800000).toISOString().slice(0,10);
+    }
+    if(span<=3660){
+      for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000)groups.set(group(new Date(t).toISOString().slice(0,10)),[]);
+    }else box.append(element('p','Seuls les mois avec crises enregistrées sont affichés.','hint'));
+    for(const r of list){
+      const k=group(day(r.start));
+      if(!groups.has(k))groups.set(k,[]);
+      groups.get(k).push(r);
+    }
+    const coverage=new Map();
+    for(const d of [...attacked,...Object.keys(calmDays)]){
+      if(d<from||d>to)continue;
+      const key=group(d);
+      coverage.set(key,(coverage.get(key)||0)+1);
+    }
+    const summaries=[...groups].map(([key,rows])=>[key,summarize(rows)]);
+    select.onchange=()=>{
+      chart.replaceChildren();
+      const metric=select.value;
+      bars(chart,summaries.map(([k,a])=>{
+        const label=k.length===7?k.slice(5)+'/'+k.slice(0,4):k.slice(8)+'/'+k.slice(5,7);
+        const n=metric==='mean'?a.painN:a.timeN;
+        const covered=coverage.get(k)||0;
+        if(!covered)return [label,null,'','Non renseigné'];
+        return [label,a[metric],metric==='mean'?'/10':metric==='median'?' min':'',
+          metric==='count'?covered+' j renseigné(s)':n+'/'+a.count+' fiches'];
+      }));
+    };
+    select.onchange();
+  }
+  const breakdown=panel('Répartition des crises');
+  const choices=element('select','');
+  choices.setAttribute('aria-label','Répartition');
+  const graph=element('div','');
+  const options=['Jour de la semaine','Côté de la douleur','Symptômes cochés','Prises par traitement'];
+  options.forEach((v,i)=>choices.add(new Option(v,String(i))));
+  breakdown.append(choices,graph);
+  choices.onchange=()=>{
+    graph.replaceChildren();
+    const counts=new Map();
+    const add=k=>counts.set(k,(counts.get(k)||0)+1);
+    switch(choices.value){
+      case '0':
+        for(const d of ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'])counts.set(d,0);
+        const labels=[...counts.keys()];
+        list.forEach(r=>add(labels[(new Date(r.start).getDay()+6)%7]));break;
+      case '1':list.forEach(r=>add(r.side||'Non renseigné'));break;
+      case '2':
+        for(const r of list)for(const s of symptomOptions)if(r.symptoms.split('\n').includes(s))add(s);
+        break;
+      case '3':
+        graph.append(element('p','Par date de prise, avec ou sans crise associée.','hint'));
+        for(const d of treatments.doses)if(day(d.at)>=from&&day(d.at)<=to)add(d.name+' · '+d.kind);
+        break;
+    }
+    if(!counts.size)graph.append(element('p','Aucune donnée renseignée sur cette période.'));
+    bars(graph,[...counts].map(([label,n])=>[label,n]));
+  };
+  choices.onchange();
+  const heat=panel('Année '+to.slice(0,4));
+  heat.append(element('p','Chaque ligne commence le 1ᵉʳ du mois. Gris · inconnu, vert · aucune crise déclarée, orange · une, rouge · plusieurs.','hint'));
+  const counts=new Map();
+  for(const r of records){const d=day(r.start);counts.set(d,(counts.get(d)||0)+1)}
+  const today=day(Date.now());
+  for(let m=1;m<=12;m++){
+    const prefix=to.slice(0,4)+'-'+String(m).padStart(2,'0')+'-';
+    const row=element('div','','year-row');
+    const month=new Date(prefix+'01T12:00').toLocaleDateString('fr-FR',{month:'short'});
+    row.append(element('span',month));
+    let total=0,quiet=0,unknown=0;
+    for(let i=1;i<=31;i++){
+      const d=prefix+String(i).padStart(2,'0');
+      if(!validDay(d))break;
+      const n=counts.get(d)||0;
+      total+=n;
+      if(calmDays[d])quiet++;else if(!n&&d<=today)unknown++;
+      const cell=element('i','',n>1?'many':n?'one':d>today?'future':calmDays[d]?'quiet':'');
+      cell.title=d+' · '+(n?n+' crise(s)':d>today?'à venir':calmDays[d]?'aucune crise déclarée':'non renseigné');
+      row.append(cell);
+    }
+    row.setAttribute('role','img');
+    row.setAttribute('aria-label',month+' · '+total+' crises, '+quiet+' jours calmes, '+unknown+' inconnus');
+    heat.append(row);
+  }
+  heat.append(element('p','Année entière de la date de fin, indépendamment de la période choisie.','hint'));
+}
+
+try{snapshot=readStored();if(snapshot!==null){const saved=parseJournal(JSON.parse(snapshot));records=saved.records;calmDays=saved.calm;treatments=saved.meds;}}catch{blocked=true}home();
 </script></body></html>

@@ -2,19 +2,29 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence [v0.4.0](https://github.com/mustben/Journal-AVF/tree/v0.4.0)** sur `main`. La version précédente reste disponible au tag `v0.3.0`.
+**Version de test 0.5.0** sur `codex/v0.5.0`. La version de référence publiée reste [v0.4.0](https://github.com/mustben/Journal-AVF/tree/v0.4.0).
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Essayer la version 0.4.0
+## Essayer la version 0.5.0
+
+Faire une sauvegarde chiffrée avant la mise à jour. Installer `dist/Journal-AVF-v0.5.0.apk` par-dessus la version précédente. Dès qu’une prise ou un favori est enregistré, les nouvelles sauvegardes nécessitent au minimum la 0.5.0. Conserver la sauvegarde précédente.
+
+- **Suivi** affiche le temps écoulé à partir du début de la crise, même après réouverture. « Noter une prise » présélectionne la crise en cours. Les favoris remplissent le nom et le type uniquement.
+- **Calendrier** permet de combiner une date, un côté, une intensité minimale et une recherche dans les notes, symptômes et noms de traitements associés. « Effacer les filtres » rétablit toutes les fiches.
+- **Prises** permet de noter une ou plusieurs prises par crise ou une prise indépendante. Seuls le nom, le type et l’heure sont nécessaires. Le délai et le soulagement sont déclaratifs. Toucher une prise pour la modifier. Gérer les favoris dans la section dépliable. Renommer ou archiver un favori conserve l’historique. Supprimer une crise détache les prises associées. Après une suppression, « Annuler » reste disponible 15 secondes sur le même écran.
+- **Stats & PDF** compare la période sélectionnée à la période immédiatement précédente de même longueur. Utiliser les menus pour changer les graphiques. Les prises sont comptées par date de prise. La carte annuelle couvre toute l’année de la date de fin. Ces données ne mesurent pas l’efficacité des traitements. Seules les prises associées aux fiches figurent dans l’annexe si les deux options de partage sont cochées.
+- **Réglages** regroupe les sauvegardes, les thèmes ambre, noir AMOLED et clair, et le texte agrandi. Les préférences visuelles restent sur l’appareil.
+
+## Installation et usage
 
 - **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir l’APK signé sur le téléphone (pour une compilation locale, `dist/Journal-AVF.apk`). L’APK n’est pas livré avec un clone Git. Pour une mise à jour, installer par-dessus l’app existante, sans la désinstaller. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
-Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
+Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Stats & PDF**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
 
 Après quatre heures, un changement de date locale ou un recul de l’horloge avant le début enregistré, **Terminer la crise** ouvre la fiche sans fixer de fin. Saisir une fin ou cocher **Clôturer sans heure de fin** puis enregistrer. Revenir au journal laisse la crise ouverte. Ce seuil est une précaution de saisie.
 
@@ -28,7 +38,7 @@ Le PDF A4 affiche la médiane des durées et la moyenne des intensités à parti
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.4.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.5.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 

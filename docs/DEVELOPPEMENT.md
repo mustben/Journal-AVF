@@ -11,6 +11,10 @@
 
 Le navigateur utilise `localStorage` sous `journal-avf-v1` et un verrou par origine ; Android utilise les préférences privées `avf-journal` (`records`) via le pont JavaScript. Le format historique est un tableau de fiches. Lorsqu’il y a des jours calmes, la 0.3 écrit un objet `{version: 2, records, calm}`. La 0.3 lit les deux formats. Une crise et un jour calme ne peuvent pas coexister pour la même date locale de début ; le retrait d’une crise ne rétablit pas un jour calme supprimé. Les sauvegardes `.avf` utilisent AES-GCM et une clé dérivée de la phrase de passe par PBKDF2 ; l’import fusionne sans doublonner les fiches par identifiant et privilégie les crises quand un jour calme est en conflit. La 0.2 ne sait pas lire un journal/sauvegarde incluant le nouvel objet : un checkout Git ne constitue pas un rollback des données.
 
+### Format 3 depuis la 0.5.0
+
+Le format `{version:3, records, calm, treatments:{library,doses}}` est utilisé dès qu’il existe au moins un favori ou une prise. Les anciens formats sont conservés sans traitement structuré. Les prises mémorisent le nom et le type tels que saisis, jamais une référence obligatoire au favori. Le champ `link` contient l’identifiant d’une crise ou une chaîne vide. La fusion conserve les objets locaux de même identifiant dans chaque collection. La préférence visuelle locale est indépendante de la sauvegarde. Le minuteur utilise l’heure de début enregistrée, sans service en arrière-plan.
+
 ## Construire une version Android
 
 Installer Python 3.9+, un JDK 17 et les paquets Android SDK `platforms;android-35` et `build-tools;35.0.0` ; `platform-tools` et un émulateur servent aux tests. Depuis la racine :
@@ -27,9 +31,11 @@ Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signatur
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.3.0.apk --v4 --v3
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.4.0.apk --v5 --v4 --v3
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
 
 Le scénario `--v4` charge `tests/calendar.js` dans la WebView jetable et rétablit la fiche initiale avant le test du widget. Vérifier également l’export puis l’import via les deux sélecteurs sur téléphone de test, notamment avec un fournisseur qui refuse la relecture. Le contrôle automatique de l’export compare les octets chiffrés après fermeture du flux d’écriture.
+
+Le scénario `--v5` exécute `tests/treatments.js`, force un redémarrage pour vérifier les prises, puis retire les données de traitement fictives avant le contrôle du widget. Les tests de sauvegarde WebView injectent le fichier dans le champ d’import. Contrôler séparément le sélecteur système et le PDF final avant diffusion.
