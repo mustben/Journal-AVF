@@ -31,6 +31,7 @@ def main():
     p.add_argument('--v3', action='store_true', help='Verify widget routing and start Android’s PDF print flow.')
     p.add_argument('--v4', action='store_true', help='Run calendar, reporting and open entry tests on disposable data.')
     p.add_argument('--v5', action='store_true', help='Verify treatments, reporting and persistence.')
+    p.add_argument('--v6', action='store_true', help='Check appointments, privacy and merge decisions.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -104,6 +105,17 @@ def main():
             assert evaluate(ws, "commit(records,calmDays,{library:[],doses:[]})")
         launch('Terminer la crise', verify_reload)
         print('Treatments, backup, reporting and reload verified', flush=True)
+    if args.v6:
+        def verify_v6(ws):
+            script = Path(__file__).with_name('visits.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyVisits()')
+        launch('Terminer la crise', verify_v6)
+        adb('shell', 'am', 'force-stop', pkg)
+        def verify_book(ws):
+            assert evaluate(ws, "visits.length===1 && visits[0].title==='Test futur'")
+            assert evaluate(ws, "commit(records,calmDays,treatments,[])")
+        launch('Terminer la crise', verify_book)
+        print('Visit persistence, PDF options, conflict resolution and cancellation verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):
@@ -113,7 +125,7 @@ def main():
             assert evaluate(ws,"!document.getElementById('home').hidden && document.activeElement.id === 'start'")
             assert evaluate(ws,"JSON.parse(JournalAndroid.readJournal()).length") == 1, 'Widget changed journal data'
             assert evaluate(ws,"document.getElementById('consult').click(); document.getElementById('total').textContent") == '1'
-            evaluate(ws,"document.getElementById('detail-toggle').click(); document.getElementById('print').click(); true")
+            evaluate(ws,"document.getElementById('pdf-tab').click(); document.getElementById('detail-toggle').click(); document.getElementById('print').click(); true")
         launch('Terminer la crise', consult_and_widget)
         print('Widget registered and shortcut tested; Android print preview requested', flush=True)
 

@@ -15,6 +15,12 @@ Le navigateur utilise `localStorage` sous `journal-avf-v1` et un verrou par orig
 
 Le format `{version:3, records, calm, treatments:{library,doses}}` est utilisé dès qu’il existe au moins un favori ou une prise. Les anciens formats sont conservés sans traitement structuré. Les prises mémorisent le nom et le type tels que saisis, jamais une référence obligatoire au favori. Le champ `link` contient l’identifiant d’une crise ou une chaîne vide. La fusion conserve les objets locaux de même identifiant dans chaque collection. La préférence visuelle locale est indépendante de la sauvegarde. Le minuteur utilise l’heure de début enregistrée, sans service en arrière-plan.
 
+### Format 4 depuis la 0.6.0
+
+La présence de rendez-vous ajoute `visits` au format 3, avec `version:4`. Une fiche contient `id`, `when` (millisecondes), `title`, `questions` et `observations`. Sans rendez-vous, conserver le format compatible le plus ancien. L’aperçu de restauration compare les champs validés par identifiant et par collection. Les choix sont temporaires. Vérifier le journal de départ et écrire les collections ensemble à la confirmation.
+
+Sur Android, `pdf-options` ne mémorise que les indicateurs graphiques (1), calendrier (2) et présentation compacte (4). Le navigateur utilise une clé distincte de celle du journal. Les sélections sensibles sont vidées en quittant le PDF et à la fin de l’impression. Attendre `PrintDocumentAdapter.onFinish` sur Android, car plusieurs écritures du même document sont possibles après l’aperçu.
+
 ## Construire une version Android
 
 Installer Python 3.9+, un JDK 17 et les paquets Android SDK `platforms;android-35` et `build-tools;35.0.0` ; `platform-tools` et un émulateur servent aux tests. Depuis la racine :
@@ -31,7 +37,7 @@ Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signatur
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.4.0.apk --v5 --v4 --v3
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.5.0.apk --v6 --v5 --v4 --v3
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
@@ -39,3 +45,5 @@ python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Jou
 Le scénario `--v4` charge `tests/calendar.js` dans la WebView jetable et rétablit la fiche initiale avant le test du widget. Vérifier également l’export puis l’import via les deux sélecteurs sur téléphone de test, notamment avec un fournisseur qui refuse la relecture. Le contrôle automatique de l’export compare les octets chiffrés après fermeture du flux d’écriture.
 
 Le scénario `--v5` exécute `tests/treatments.js`, force un redémarrage pour vérifier les prises, puis retire les données de traitement fictives avant le contrôle du widget. Les tests de sauvegarde WebView injectent le fichier dans le champ d’import. Contrôler séparément le sélecteur système et le PDF final avant diffusion.
+
+Le scénario `--v6` charge `tests/visits.js`. Vérifier également le fichier PDF enregistré sur Android avec une question fictive sélectionnée, une observation exclue, le partage des traitements et une annexe. Vérifier la réinitialisation des cases sensibles et la persistance des options de présentation après un arrêt forcé.

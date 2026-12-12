@@ -49,10 +49,12 @@ async function verifyTreatments(){
   const chart=$('insights').querySelectorAll('select')[1];
   chart.value='3';chart.onchange();
   check(chart.parentElement.textContent.includes('Favori fictif')&&chart.parentElement.querySelector('strong').textContent==='2','dose totals');
-  $('detail-toggle').click();
+  $('pdf-tab').click();$('detail-toggle').click();
   check(!document.querySelector('.paper').textContent.includes('Favori fictif'),'privacy');
   $('notes-toggle').click();
-  check($('report-table').textContent.includes('Favori fictif'),'consented details');
+  check(!paper.textContent.includes('Favori fictif'),'independent notes');
+  $('drug-toggle').click();
+  check(paper.textContent.includes('Favori fictif'),'consented details');
   const pass='recette-fictive-123';
   const file=await protect(journalPayload(records,calmDays),pass);
   check(await commit([],{},empty),'clear test');
@@ -60,7 +62,7 @@ async function verifyTreatments(){
   dt.items.add(new File([JSON.stringify(file)],'test.avf'));
   for(let i=0;i<2;i++){
     $('restoreFile').files=dt.files;$('pass').value=pass;
-    await $('restore').onclick();
+    await $('restore').onclick();await $('apply-restore').onclick();
     check(treatments.doses.length===2&&treatments.doses[0].delay==='12'&&current().id===original[0].id,'restore');
   }
   check(parseJournal({version:2,records:original,calm:{}}).meds.doses.length===0,'legacy');

@@ -1,0 +1,8 @@
+<resources>
+  <style name="JournalTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@drawable/startup</item>
+    <item name="android:windowSplashScreenBackground">#1D1C1B</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/icon</item>
+    <item name="android:colorAccent">#FFAE71</item>
+  </style>
+</resources>

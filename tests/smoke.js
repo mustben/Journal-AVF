@@ -49,11 +49,11 @@ async function smoke(stage) {
       $('pass').value='essai-long-123';
     };
     selectBackup();
-    await $('restore').onclick();
-    assert($('status').textContent.includes('1 crise(s) ajoutée(s)'), 'La restauration via le journal a échoué : '+$('status').textContent);
+    await $('restore').onclick();await $('apply-restore').onclick();
+    assert(records.filter(r=>r.id==='sample').length===1, 'La restauration via le journal a échoué : '+$('status').textContent);
     selectBackup();
-    await $('restore').onclick();
-    assert($('status').textContent.includes('0 crise(s) ajoutée(s)'), 'La restauration duplique une fiche : '+$('status').textContent);
+    await $('restore').onclick();await $('apply-restore').onclick();
+    assert(records.filter(r=>r.id==='sample').length===1, 'La restauration duplique une fiche : '+$('status').textContent);
     return 'Sauvegarde, contrôle du mot de passe, restauration et dédoublonnage';
   }
 }

@@ -2,21 +2,25 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence [v0.5.0](https://github.com/mustben/Journal-AVF/tree/v0.5.0)** sur `main`. La version précédente reste disponible au tag `v0.4.0`.
+**Version de test 0.6.0** sur `codex/v0.6.0`. La version publiée reste [v0.5.0](https://github.com/mustben/Journal-AVF/tree/v0.5.0).
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Essayer la version 0.5.0
+## Essayer la version 0.6.0
 
-Faire une sauvegarde chiffrée avant la mise à jour. Installer `dist/Journal-AVF-v0.5.0.apk` par-dessus la version précédente. Dès qu’une prise ou un favori est enregistré, les nouvelles sauvegardes nécessitent au minimum la 0.5.0. Conserver la sauvegarde précédente.
+Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.6.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+
+- **Analyse → Consultations** permet d’ajouter un rendez-vous passé ou futur, de préparer des questions puis de consigner des observations. Déplier la fiche pour la modifier ou la supprimer.
+- **Analyse → PDF** conserve les préférences de présentation (graphiques, calendrier et mise en page). Choisir les données sensibles à chaque export. Les prises sont incluses par date de prise, les textes de traitement et de soulagement par date de début de crise. Les symptômes et notes des crises et l’annexe ont leurs propres cases. Pour le carnet, sélectionner les rendez-vous indépendamment de la période puis les rubriques souhaitées. Vérifier l’aperçu avant d’imprimer. Pour une période de plus de 3 660 jours, désactiver le calendrier ou fractionner le rapport.
+- **Réglages → Examiner la sauvegarde** indique les ajouts, les éléments identiques et les conflits. Choisir la version du téléphone ou du fichier pour chaque conflit. Si deux crises restent ouvertes, choisir celle à conserver en cours. L’autre garde une durée inconnue. Les crises ont priorité sur les jours calmes. Seule la confirmation finale écrit le journal.
 
 - **Suivi** affiche le temps écoulé à partir du début de la crise, même après réouverture. « Noter une prise » présélectionne la crise en cours. Les favoris remplissent le nom et le type uniquement.
 - **Calendrier** permet de combiner une date, un côté, une intensité minimale et une recherche dans les notes, symptômes et noms de traitements associés. « Effacer les filtres » rétablit toutes les fiches.
 - **Prises** permet de noter une ou plusieurs prises par crise ou une prise indépendante. Seuls le nom, le type et l’heure sont nécessaires. Le délai et le soulagement sont déclaratifs. Toucher une prise pour la modifier. Gérer les favoris dans la section dépliable. Renommer ou archiver un favori conserve l’historique. Supprimer une crise détache les prises associées. Après une suppression, « Annuler » reste disponible 15 secondes sur le même écran.
-- **Stats & PDF** compare la période sélectionnée à la période immédiatement précédente de même longueur. Utiliser les menus pour changer les graphiques. Les prises sont comptées par date de prise. La carte annuelle couvre toute l’année de la date de fin. Ces données ne mesurent pas l’efficacité des traitements. Seules les prises associées aux fiches figurent dans l’annexe si les deux options de partage sont cochées.
+- **Analyse → Statistiques** compare la période sélectionnée à la période immédiatement précédente de même longueur. Utiliser les menus pour changer les graphiques. Les prises sont comptées par date de prise. La carte annuelle couvre toute l’année de la date de fin. Ces données ne mesurent pas l’efficacité des traitements.
 - **Réglages** regroupe les sauvegardes, les thèmes ambre, noir AMOLED et clair, et le texte agrandi. Les préférences visuelles restent sur l’appareil.
 
 ## Installation et usage
@@ -24,7 +28,7 @@ Faire une sauvegarde chiffrée avant la mise à jour. Installer `dist/Journal-AV
 - **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir l’APK signé sur le téléphone (pour une compilation locale, `dist/Journal-AVF.apk`). L’APK n’est pas livré avec un clone Git. Pour une mise à jour, installer par-dessus l’app existante, sans la désinstaller. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
-Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Stats & PDF**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
+Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Analyse → PDF**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
 
 Après quatre heures, un changement de date locale ou un recul de l’horloge avant le début enregistré, **Terminer la crise** ouvre la fiche sans fixer de fin. Saisir une fin ou cocher **Clôturer sans heure de fin** puis enregistrer. Revenir au journal laisse la crise ouverte. Ce seuil est une précaution de saisie.
 
@@ -34,15 +38,15 @@ Après export sur Android, le journal compare le fichier relu aux octets chiffr�
 
 Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Sous le calendrier, sélectionner une date permet de déclarer ou retirer « aucune crise ». Les jours vides de l’ancien journal restent non renseignés. Une crise enregistrée remplace la déclaration de la même date. Les dates sont attribuées selon le fuseau local, d’après l’heure de début.
 
-Le PDF A4 affiche la médiane des durées et la moyenne des intensités à partir des seules fiches renseignées, ainsi que l’histogramme des heures de début. L’annexe est désactivée par défaut ; les symptômes et les notes libres (dont traitement et soulagement) sont une option distincte.
+Le PDF A4 affiche la médiane des durées et la moyenne des intensités à partir des seules fiches renseignées, ainsi que l’histogramme des heures de début. Les traitements, les notes et l’annexe sont désactivés par défaut et se partagent séparément.
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.5.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.6.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 
-L’APK ne demande pas la permission Internet et ne synchronise rien. La base est dans le stockage privé de l’application Android ; elle n’a pas de mot de passe propre. Utiliser le verrouillage du téléphone. La sauvegarde système est désactivée : faire des sauvegardes `.avf` régulières avant une désinstallation ou un changement d’appareil. Choisir consciemment la destination dans le sélecteur système (local ou fournisseur éventuellement synchronisé). Une sauvegarde chiffrée requiert une phrase de passe distincte, jamais conservée par l’app. Une restauration fusionne les nouvelles fiches et conserve la version locale des fiches déjà présentes. Le PDF n’est pas chiffré.
+L’APK ne demande pas la permission Internet et ne synchronise rien. La base est dans le stockage privé de l’application Android ; elle n’a pas de mot de passe propre. Utiliser le verrouillage du téléphone. La sauvegarde système est désactivée : faire des sauvegardes `.avf` régulières avant une désinstallation ou un changement d’appareil. Choisir consciemment la destination dans le sélecteur système (local ou fournisseur éventuellement synchronisé). Une sauvegarde chiffrée requiert une phrase de passe distincte, jamais conservée par l’app. Une restauration fusionne les nouvelles fiches selon les choix confirmés. Le PDF n’est pas chiffré.
 
 Git protège les **versions du code**, pas les données saisies. Ne jamais ajouter au dépôt des entrées réelles, un PDF de consultation, une sauvegarde ou une clé de signature. Le dépôt distant est [mustben/Journal-AVF](https://github.com/mustben/Journal-AVF).
 

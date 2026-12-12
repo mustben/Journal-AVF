@@ -8,6 +8,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.print.PageRange;
+import android.os.CancellationSignal;
+import android.os.ParcelFileDescriptor;
 import android.print.PrintAttributes;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -31,6 +35,26 @@ public final class MainActivity extends Activity {
     private static final String APP = "https://appassets.androidplatform.net/index.html";
     private static final int OPEN = 1, SAVE = 2;
     private WebView web;
+    // The spooler may write again after preview, including after a file picker returns.
+    private PrintDocumentAdapter reportAdapter() {
+        PrintDocumentAdapter source = web.createPrintDocumentAdapter("Journal AVF — Consultation");
+        return new PrintDocumentAdapter() {
+            @Override public void onStart() { source.onStart(); }
+            @Override public void onLayout(PrintAttributes oldAttrs, PrintAttributes newAttrs,
+                    CancellationSignal signal, LayoutResultCallback callback, Bundle extras) {
+                source.onLayout(oldAttrs, newAttrs, signal, callback, extras);
+            }
+            @Override public void onWrite(PageRange[] pages, ParcelFileDescriptor destination,
+                    CancellationSignal signal, WriteResultCallback callback) {
+                source.onWrite(pages, destination, signal, callback);
+            }
+            @Override public void onFinish() {
+                source.onFinish();
+                if (!isDestroyed()) web.evaluateJavascript("window.finishExport()", null);
+            }
+        };
+    }
+
     private boolean pageReady;
     private ValueCallback<Uri[]> picker;
     private boolean pendingBackup, picking;
@@ -123,6 +147,14 @@ public final class MainActivity extends Activity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
     private final class Bridge {
+        @JavascriptInterface public int pdfOptions() {
+            return getSharedPreferences("avf-journal", MODE_PRIVATE).getInt("pdf-options", 1);
+        }
+        @JavascriptInterface public boolean savePdfOptions(int flags) {
+            // Only layout, chart and calendar flags can persist.
+            return flags >= 0 && flags <= 7 && getSharedPreferences("avf-journal", MODE_PRIVATE)
+                    .edit().putInt("pdf-options", flags).commit();
+        }
         @JavascriptInterface public String readJournal() {
             return getSharedPreferences("avf-journal", MODE_PRIVATE).getString("records", null);
         }
@@ -148,8 +180,8 @@ public final class MainActivity extends Activity {
                     PrintManager manager = (PrintManager) getSystemService(PRINT_SERVICE);
                     PrintAttributes format = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                             .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME).build();
-                    manager.print("Journal AVF — Consultation", web.createPrintDocumentAdapter("Journal AVF — Consultation"), format);
-                } catch (RuntimeException e) { Toast.makeText(MainActivity.this, "Impression indisponible sur cet appareil.", Toast.LENGTH_LONG).show(); }
+                    manager.print("Journal AVF — Consultation", reportAdapter(), format);
+                } catch (RuntimeException e) { web.evaluateJavascript("window.finishExport()", null); Toast.makeText(MainActivity.this, "Impression indisponible sur cet appareil.", Toast.LENGTH_LONG).show(); }
             });
         }
     }
