@@ -22,6 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import org.json.JSONObject;
@@ -169,12 +170,31 @@ public final class MainActivity extends Activity {
             catch (IOException e) { status("Sauvegarde interrompue. Recommence et n’utilise pas le fichier vide."); return; }
             finally { backupCache().delete(); }
             new Thread(() -> {
+                boolean written = false;
                 String message;
-                try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
-                    if (out == null) throw new IOException("No output stream");
-                    out.write(payload);
-                    message = "Sauvegarde chiffrée enregistrée.";
-                } catch (IOException | RuntimeException e) { message = "Impossible d’écrire la sauvegarde. Réessaie dans un autre dossier."; }
+                try {
+                    try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                        if (out == null) throw new IOException("No output stream");
+                        out.write(payload);
+                    }
+                    written = true;
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new IOException("No input stream");
+                        byte[] buffer = new byte[8192];
+                        int offset = 0, count;
+                        while ((count = in.read(buffer)) != -1) {
+                            for (int i = 0; i < count; i++) {
+                                if (offset >= payload.length || payload[offset++] != buffer[i])
+                                    throw new IOException("Backup differs");
+                            }
+                        }
+                        if (offset != payload.length) throw new IOException("Incomplete backup");
+                    }
+                    message = "Sauvegarde chiffrée enregistrée et vérifiée.";
+                } catch (IOException | RuntimeException e) {
+                    message = written ? "Sauvegarde non vérifiée. Conserve ta copie précédente et réessaie dans un autre dossier."
+                                      : "Impossible d’écrire la sauvegarde. Réessaie dans un autre dossier.";
+                }
                 final String resultMessage = message;
                 runOnUiThread(() -> { if (!isDestroyed()) status(resultMessage); });
             }, "avf-backup").start();

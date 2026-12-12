@@ -1,6 +1,13 @@
 # Journal des versions
 
-## Non publié
+## [0.4.0] — non publié
+
+- Calendrier mensuel, filtrage des fiches et états des jours. Périodes prédéfinies et personnalisées, durée cumulée et répartition horaire à l’écran.
+- Vérification manuelle des crises ouvertes depuis quatre heures ou depuis la veille, clôture sans durée possible. Format de stockage inchangé.
+- Android (versionCode 5) relit et compare les octets après export chiffré.
+- Vérifié sur émulateur Android 14 en mode avion avec données fictives : installation par-dessus la 0.3.0, saisie rapide et arrêt forcé, calendrier et année bissextile, statistiques, clôture sans fin, raccourci du widget, demande d’impression, tests de consultation et d’annexe. Export via le sélecteur système puis restauration du fichier via le champ d’import alimenté par le test. Signature et alignement vérifiés. PDF final et téléphone physique non contrôlés pour cette version.
+
+## Après la 0.3.0
 
 - Documentation d’utilisation, de reprise technique et de préparation à une éventuelle publication sur GitHub. Aucun changement de l’APK `v0.3.0`.
 

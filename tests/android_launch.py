@@ -29,6 +29,7 @@ def main():
     p.add_argument('--apk', type=Path, required=True)
     p.add_argument('--upgrade-from', type=Path, help='Reinstall this older APK on the disposable emulator first.')
     p.add_argument('--v3', action='store_true', help='Verify widget routing and start Android’s PDF print flow.')
+    p.add_argument('--v4', action='store_true', help='Run calendar, reporting and open entry tests on disposable data.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -85,6 +86,12 @@ def main():
         print(adb('install', '-r', str(args.apk)).strip())
         launch('Terminer la crise', verify_upgrade)
         print('Existing entry preserved by in-place update and shown in the new dashboard', flush=True)
+    if args.v4:
+        def verify_v4(ws):
+            script = Path(__file__).with_name('calendar.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyV4()')
+        launch('Terminer la crise', verify_v4)
+        print('Calendar, ranges, missing end time and coverage verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):

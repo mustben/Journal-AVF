@@ -27,13 +27,9 @@ Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signatur
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from <apk-0.2.0> --v3
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.3.0.apk --v4 --v3
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
 
-## Suite possible
-
-1. Vérifier la réouverture et l’intégrité du fichier `.avf` après export, puis faire un aller-retour export/restauration sur un téléphone de test.
-2. Améliorer le traitement des crises laissées ouvertes sans leur inventer une heure de fin.
-3. Vérifier le comportement du widget et le rendu de l’impression sur un HONOR physique ; pas de test consigné sur cet appareil.
+Le scénario `--v4` charge `tests/calendar.js` dans la WebView jetable et rétablit la fiche initiale avant le test du widget. Vérifier également l’export puis l’import via les deux sélecteurs sur téléphone de test, notamment avec un fournisseur qui refuse la relecture. Le contrôle automatique de l’export compare les octets chiffrés après fermeture du flux d’écriture.

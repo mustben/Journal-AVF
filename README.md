@@ -2,27 +2,33 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence : `v0.3.0`.** Pour reprendre le projet, partir de `main`. Le tag `v0.3.0` pointe sur le code de l’APK livré ; la documentation de reprise a été ajoutée ensuite.
+**Version 0.4.0 en préparation** sur `codex/v0.4.0`. La version de référence précédente est disponible au tag `v0.3.0`.
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Essayer la version 0.3.0
+## Essayer la version 0.4.0
 
 - **Android 8 ou plus récent**, avec Android System WebView à jour (version 100 ou plus) : ouvrir l’APK signé sur le téléphone (pour une compilation locale, `dist/Journal-AVF.apk`). L’APK n’est pas livré avec un clone Git. Pour une mise à jour, installer par-dessus l’app existante, sans la désinstaller. Si Android demande l’autorisation d’installer depuis l’application utilisée pour ouvrir le fichier, n’autoriser que cette source le temps de l’installation. Pas besoin de compte.
 - **Windows** : ouvrir `app/index.html` dans Chrome ou Edge pour tester le même parcours. Le stockage de ce fichier est propre au navigateur et indépendant du téléphone. Ne pas s’en servir comme unique copie de son journal.
 
 Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Consultation**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
 
-Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Dans **Historique**, sélectionner une date permet de déclarer ou retirer « aucune crise ». Les jours vides de l’ancien journal restent non renseignés. Une crise enregistrée remplace la déclaration de la même date. Les dates sont attribuées selon le fuseau local, d’après l’heure de début.
+Après quatre heures, un changement de date locale ou un recul de l’horloge avant le début enregistré, **Terminer la crise** ouvre la fiche sans fixer de fin. Saisir une fin ou cocher **Clôturer sans heure de fin** puis enregistrer. Revenir au journal laisse la crise ouverte. Ce seuil est une précaution de saisie.
+
+Dans **Calendrier**, toucher un jour pour filtrer les fiches, puis **Tout afficher** pour retrouver l’historique complet. Les journées sont classées selon la date locale de début. **Statistiques par période** propose 7, 30, 90, 180 ou 365 jours, aujourd’hui inclus, et deux dates personnalisables. La durée cumulée additionne les durées connues des crises commencées dans la période. Les plages horaires se répartissent entre [6 h, 22 h[ et [22 h, 6 h[. Ces indicateurs supplémentaires restent à l’écran.
+
+Après export sur Android, le journal compare le fichier relu aux octets chiffrés envoyés. Si le fournisseur empêche cette lecture, conserver la sauvegarde précédente et réessayer dans un dossier local.
+
+Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de début locale. Sous le calendrier, sélectionner une date permet de déclarer ou retirer « aucune crise ». Les jours vides de l’ancien journal restent non renseignés. Une crise enregistrée remplace la déclaration de la même date. Les dates sont attribuées selon le fuseau local, d’après l’heure de début.
 
 Le PDF A4 affiche la médiane des durées et la moyenne des intensités à partir des seules fiches renseignées, ainsi que l’histogramme des heures de début. L’annexe est désactivée par défaut ; les symptômes et les notes libres (dont traitement et soulagement) sont une option distincte.
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.3.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.4.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 
