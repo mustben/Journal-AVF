@@ -2,7 +2,7 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de test 0.5.0** sur `codex/v0.5.0`. La version de référence publiée reste [v0.4.0](https://github.com/mustben/Journal-AVF/tree/v0.4.0).
+**Version de référence [v0.5.0](https://github.com/mustben/Journal-AVF/tree/v0.5.0)** sur `main`. La version précédente reste disponible au tag `v0.4.0`.
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)

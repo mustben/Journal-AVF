@@ -1,11 +1,13 @@
 # Journal des versions
 
-## [0.5.0] — en test local
+## [0.5.0] — 12 décembre 2026
+
+- Version testée et validée par l’utilisateur.
 
 - Historique des prises de crise et de fond, favoris modifiables et archivables, liens facultatifs, délai et soulagement déclarés. Nouveau format de sauvegarde 3 avec lecture des versions précédentes.
 - Comparaison à la période précédente, graphiques par jour, tranche de sept jours ou mois, intensité, durée médiane, jours de semaine, côtés, symptômes et prises. Vue annuelle indépendante des bornes du graphique.
 - Cinq onglets, chronomètre, saisie rapide d’une prise, recherche et filtres, trois thèmes, texte agrandi, annulation de suppression pendant 15 secondes.
-- Android 14 en mode avion sur émulateur jetable, données fictives. Tests passés : mise à jour 0.4.0 vers 0.5.0, arrêts forcés, calendrier, saisie, notes historiques, changement de jour, traitements multiples, archivage, annulation, recherche, couverture et médiane, annexe facultative, raccourci du widget et demande d’impression. Restauration d’un fichier chiffré 0.4.0 et double import chiffré du nouveau format via injection dans le champ fichier. Signature et alignement vérifiés. PDF final et téléphone physique non vérifiés pour cette version.
+- Android 14 en mode avion sur émulateur jetable, données fictives. Tests passés : mise à jour 0.4.0 vers 0.5.0, arrêts forcés, calendrier, saisie, notes historiques, changement de jour, traitements multiples, archivage, annulation, recherche, couverture et médiane, annexe facultative, raccourci du widget et demande d’impression. Restauration d’un fichier chiffré 0.4.0 et double import chiffré du nouveau format via injection dans le champ fichier. Signature et alignement vérifiés. PDF final non vérifié sur l’émulateur.
 
 ## [0.4.0] — 12 décembre 2026
 
