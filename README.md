@@ -2,7 +2,7 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version 0.4.0 en préparation** sur `codex/v0.4.0`. La version de référence précédente est disponible au tag `v0.3.0`.
+**Version de référence [v0.4.0](https://github.com/mustben/Journal-AVF/tree/v0.4.0)** sur `main`. La version précédente reste disponible au tag `v0.3.0`.
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
@@ -34,7 +34,7 @@ La version 0.4.0 lit les données et sauvegardes précédentes. Une sauvegarde q
 
 L’APK ne demande pas la permission Internet et ne synchronise rien. La base est dans le stockage privé de l’application Android ; elle n’a pas de mot de passe propre. Utiliser le verrouillage du téléphone. La sauvegarde système est désactivée : faire des sauvegardes `.avf` régulières avant une désinstallation ou un changement d’appareil. Choisir consciemment la destination dans le sélecteur système (local ou fournisseur éventuellement synchronisé). Une sauvegarde chiffrée requiert une phrase de passe distincte, jamais conservée par l’app. Une restauration fusionne les nouvelles fiches et conserve la version locale des fiches déjà présentes. Le PDF n’est pas chiffré.
 
-Git protège les **versions du code**, pas les données saisies. Ne jamais ajouter au dépôt des entrées réelles, un PDF de consultation, une sauvegarde ou une clé de signature. Le dépôt est local, sans dépôt distant configuré.
+Git protège les **versions du code**, pas les données saisies. Ne jamais ajouter au dépôt des entrées réelles, un PDF de consultation, une sauvegarde ou une clé de signature. Le dépôt distant est [mustben/Journal-AVF](https://github.com/mustben/Journal-AVF).
 
 ## Développement
 

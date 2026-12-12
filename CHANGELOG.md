@@ -1,6 +1,6 @@
 # Journal des versions
 
-## [0.4.0] — non publié
+## [0.4.0] — 12 décembre 2026
 
 - Calendrier mensuel, filtrage des fiches et états des jours. Périodes prédéfinies et personnalisées, durée cumulée et répartition horaire à l’écran.
 - Vérification manuelle des crises ouvertes depuis quatre heures ou depuis la veille, clôture sans durée possible. Format de stockage inchangé.

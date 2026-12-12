@@ -1,6 +1,6 @@
 # Préparer une publication GitHub
 
-Le projet est local. Ce guide n’autorise pas à le publier. Commencer de préférence par un dépôt **privé**, vide (sans README ou licence générés automatiquement), puis décider séparément d’une éventuelle ouverture publique.
+Le dépôt distant `origin` est [mustben/Journal-AVF](https://github.com/mustben/Journal-AVF). La branche de référence est `main`. Le tag `v0.4.0` identifie la version testée. Toute nouvelle publication nécessite un accord explicite.
 
 ## Contrôles préalables
 
@@ -9,16 +9,13 @@ Le projet est local. Ce guide n’autorise pas à le publier. Commencer de préf
 - Vérifier les droits sur le code et les ressources avant publication. Aucune licence n’a été choisie : ne pas ajouter de licence open source au nom du propriétaire sans décision explicite.
 - Aucun APK ni secret de signature ne doit être commité. Si une release binaire est souhaitée, joindre l’APK signé séparément après validation ; garder la clé existante hors Git et hors GitHub.
 
-## Publier explicitement la branche de reprise
+## Publier une version approuvée
 
-Après avoir créé le dépôt privé et vérifié son propriétaire, exécuter depuis la racine, en remplaçant `VOTRE-COMPTE` par le bon compte. Ces commandes sont des exemples et n’ont pas été exécutées :
+Vérifier la destination avec `git remote -v`, puis contrôler les commits à envoyer et la disponibilité du nouveau tag. Après intégration locale sur `main`, envoyer ensemble la branche et le nouveau tag. Exemple pour la version 0.4.0 uniquement.
 
 ```bash
-git status --short --branch
-git remote -v
-git remote add origin https://github.com/VOTRE-COMPTE/Journal-AVF.git
-git push -u origin main
-git push origin tag v0.3.0
+git push --atomic origin main refs/tags/v0.4.0
+git ls-remote origin refs/heads/main refs/tags/v0.4.0
 ```
 
-Si `origin` existe déjà, vérifier sa destination avant toute action plutôt que de l’écraser. Ne pas utiliser `--all`, `--mirror` ou `--force` pour publier. Sur GitHub, vérifier que les bons fichiers sont visibles sur `main` et que cette branche est la branche par défaut. Le tag `v0.3.0` pointe sur le code livré ; la documentation de passation est sur `main`, dans des commits ultérieurs.
+Ne pas utiliser `--all`, `--mirror` ou `--force`. Ne jamais déplacer un tag existant.
