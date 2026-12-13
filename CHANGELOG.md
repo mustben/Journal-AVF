@@ -1,11 +1,13 @@
 # Journal des versions
 
-## [0.7.0] — en test local
+## [0.7.0] — 13 décembre 2026
+
+- Version testée et validée par l’utilisateur.
 
 - Tags depuis les favoris dans la fiche et sous le chronomètre. Enregistrement immédiat pendant une crise avec annulation et confirmation en cas de saisie rapprochée du même traitement.
 - Prises multiples, modification des heures, quantités, unités et observations, retrait et saisie libre. La fiche enregistre les prises en même temps que la crise. Quantités vides par défaut.
 - Favoris épinglés et réordonnables par type, tri des autres par fréquence, nom historique conservé. Nouveaux compteurs de prises, de jours et de crises liées.
-- Tests exécutés sur émulateur Android 14 en mode avion, données fictives. Mise à jour par-dessus la 0.6.0 avec crise active et favoris, persistance après arrêt forcé, saisie rapide et répétée, annulation, modification et archivage, classement, édition rétroactive, chiffrement et restauration, statistiques et confidentialité de l’aperçu. Calendrier, carnet, conflits et raccourci du widget vérifiés. Signature et alignement contrôlés. Impression Android déclenchée, fichier PDF final non relu sur cette version. Pas de test sur téléphone physique.
+- Tests exécutés sur émulateur Android 14 en mode avion, données fictives. Mise à jour par-dessus la 0.6.0 avec crise active et favoris, persistance après arrêt forcé, saisie rapide et répétée, annulation, modification et archivage, classement, édition rétroactive, chiffrement et restauration, statistiques et confidentialité de l’aperçu. Calendrier, carnet, conflits et raccourci du widget vérifiés. Signature et alignement contrôlés. Impression Android déclenchée, fichier PDF final non relu sur cette version.
 
 ## [0.6.0] — 12 décembre 2026
 
