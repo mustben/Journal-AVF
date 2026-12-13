@@ -1,6 +1,8 @@
 # Journal des versions
 
-## [0.7.1] — En validation
+## [0.7.1] — 13 décembre 2026
+
+- Version testée et validée par l’utilisateur.
 
 - Chronomètre protégé contre les doubles appuis, refus des heures futures et confirmation des durées longues. Conservation du jour local en voyage et traitement des dates anciennes incertaines.
 - Double saisie de la phrase de passe, affichage temporaire et copie chiffrée en lecture seule si le journal est illisible.
@@ -12,9 +14,9 @@
 - APK signé et vérifié en v2 et v3. Mise à jour hors ligne sur émulateur jetable depuis la 0.7.0 avec conservation de la crise et des favoris. Scénarios Android `--critical --v7 --v6 --v5 --v4 --v3` réussis, dont les appuis à 80, 250 et 600 ms, le widget et la demande d’aperçu PDF.
 - Changement de fuseau simulé de Paris à Tokyo. Aller-retour chiffré de 2 700 fiches fictives accentuées. Export Android de 7 959 699 octets relu et vérifié. Refus observés pour un nom invalide et un export concurrent.
 - Journal fictif illisible après redémarrage, copie de secours exportée puis déchiffrée en lecture seule sans modifier l’original. Refus sans clé de signature et contrôle sous Node du scénario de conflit sans stockage de recette.
-- À vérifier sur téléphone avant diffusion. La limite maximale théorique de stockage n’a pas été testée.
+- La limite maximale théorique de stockage n’a pas été testée.
 
-## Après la v0.7.0
+### Documentation
 
 - Ajout de la [feuille de route](ROADMAP.md) et d’un lien depuis le README. Documentation uniquement, sans changement de l’APK.
 
