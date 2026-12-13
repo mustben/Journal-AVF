@@ -1,5 +1,8 @@
 // For a disposable journal with one active entry.
 async function verifyVisits(){
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const check=(v,m)=>{if(!v)throw Error(m)};
   const original=records;
   const old=journalPayload(records,calmDays,{library:[{name:'Exemple',id:'fav',kind:'Fond',archived:false}],doses:[]});

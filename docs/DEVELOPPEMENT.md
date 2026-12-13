@@ -35,15 +35,21 @@ Installer Python 3.9+, un JDK 17 et les paquets Android SDK `platforms;android-3
 python tools/build_android.py --sdk <dossier-sdk> --java <dossier-jdk>
 ```
 
-Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signature. La clé de production existante et son fichier de phrase secrète doivent rester hors dépôt ; l’emplacement par défaut est `~/.journal-avf-signing/`. Ne pas exposer leur contenu. Un environnement vierge crée une nouvelle clé : ce binaire ne peut pas mettre à jour l’APK déjà installé s’il est signé par une autre clé. Incrémenter `versionCode` et `versionName` dans le manifeste pour la prochaine sortie.
+Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signature. La clé de production existante et son fichier de phrase secrète doivent rester hors dépôt ; l’emplacement par défaut est `~/.journal-avf-signing/`. Ne pas exposer leur contenu. Le script refuse une clé absente ou incomplète. Seule l’option explicite `--create-key` crée une nouvelle paire dans un répertoire sans identifiants. Le nouveau binaire ne peut pas mettre à jour l’APK déjà installé s’il est signé par une autre clé. Incrémenter `versionCode` et `versionName` dans le manifeste pour la prochaine sortie.
+
+## Fiabilité depuis la 0.7.1
+
+Les fiches conservent `startDay`, `startOffset` et, si la fin est connue, `endOffset` en minutes à l’est d’UTC. Pour les anciennes fiches, `estimatedZone` signale une estimation au premier enregistrement. En cas de conflit ambigu, garder la déclaration sans crise en mémoire et compter la journée une seule fois, comme jour avec crise. Les anciennes versions peuvent perdre ces métadonnées à la réécriture.
+
+Le journal accepte 33 000 000 unités UTF-16. La limite du fichier couvre le pire cas UTF-8, le tag AES-GCM, le Base64 et l’enveloppe JSON. Garder les constantes Java et JS synchronisées. La mémoire disponible et les quotas du navigateur peuvent limiter les volumes réels. Le format de secours `rescue-1` chiffre les unités UTF-16LE brutes avec une donnée authentifiée distincte. Sa lecture ne déclenche aucune fusion.
 
 ## Tester avant de livrer
 
-- Chromium : copier l’HTML et **remplacer la clé `journal-avf-v1` par une clé réservée aux tests**. Un autre chemin `file://` ne suffit pas à isoler le stockage. Charger le JS du scénario dans la console (ou via un test CDP). `verifyV3()` dans `tests/consultation.js` couvre les comptages, l’annexe, les notes et les sauvegardes. `tests/smoke.js` couvre l’essentiel ; utiliser les étapes `start`, `end`, `report`, `backup`, `conflict`, avec rechargement après `start` puis `end`, et réinitialiser l’espace de recette après `conflict`. Les scénarios `legacy` et `midnight` de `tests/suivi.js` remplacent les données de l’espace de recette.
+- Chromium : copier l’HTML et **remplacer la clé `journal-avf-v1` par `journal-avf-smoke-only`**. Un autre chemin `file://` ne suffit pas à isoler le stockage. Charger le JS du scénario dans la console (ou via un test CDP). `verifyV3()` dans `tests/consultation.js` couvre les comptages, l’annexe, les notes et les sauvegardes. `tests/smoke.js` couvre l’essentiel ; utiliser les étapes `start`, `end`, `report`, `backup`, `conflict`, avec rechargement après `start` puis `end`, et réinitialiser l’espace de recette après `conflict`. Les scénarios `legacy` et `midnight` de `tests/suivi.js` remplacent les données de l’espace de recette.
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.6.0.apk --v7 --v6 --v5 --v4 --v3
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.7.0.apk --critical --v7 --v6 --v5 --v4 --v3
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
@@ -55,3 +61,5 @@ Le scénario `--v5` exécute `tests/treatments.js`, force un redémarrage pour v
 Le scénario `--v6` charge `tests/visits.js`. Vérifier également le fichier PDF enregistré sur Android avec une question fictive sélectionnée, une observation exclue, le partage des traitements et une annexe. Vérifier la réinitialisation des cases sensibles et la persistance des options de présentation après un arrêt forcé.
 
 Le scénario `--v7` prépare trois favoris fictifs sur la 0.6.0 avant la mise à jour et charge `tests/tags.js` après celle-ci. Il vérifie les tags, les saisies rapides, les brouillons, les favoris, le chiffrement et les statistiques. Après un arrêt forcé, le test vérifie les liens et l’ordre puis réinitialise les traitements de test avant les scénarios précédents.
+
+Le scénario `--critical` charge `tests/critical.js` et remplace temporairement le journal fictif par un contenu illisible pour vérifier le redémarrage protégé. Pour compléter le test, simuler Europe/Paris le 4 mars 2026 à 23 h 30, déclarer le 5 sans crise, passer à Asia/Tokyo et enregistrer à nouveau. Vérifier le 4 et le 5 après relecture. Tester également une copie de secours avec le sélecteur système.

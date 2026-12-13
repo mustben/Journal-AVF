@@ -17,25 +17,27 @@ La prochaine priorité est de protéger les saisies et de pouvoir récupérer le
 <a id="v071"></a>
 ## v0.7.1 — Correctifs critiques
 
+**Développée et testée sur émulateur. Validation sur téléphone et publication en attente.**
+
 ### Saisie et dates
 
-- [ ] Protéger le bouton de démarrage contre les doubles appuis. Vérifier à 80, 250 et 600 ms que le chronomètre continue et qu’une seule crise existe.
-- [ ] Refuser les débuts et fins de crise dans le futur lors de la saisie, tout en gardant les anciennes fiches lisibles.
-- [ ] Demander confirmation pour une durée inhabituellement longue. Ne jamais inventer une heure de fin.
-- [ ] Conserver la date locale d’origine et le décalage horaire des nouvelles crises. Prévoir le cas des fiches anciennes dont le fuseau est inconnu. Tester un passage de Paris à Tokyo avec une crise à 23 h 30 et le lendemain déclaré sans crise.
+- [x] Protéger le bouton de démarrage contre les doubles appuis. Vérifier à 80, 250 et 600 ms que le chronomètre continue et qu’une seule crise existe.
+- [x] Refuser les débuts et fins de crise dans le futur lors de la saisie, tout en gardant les anciennes fiches lisibles.
+- [x] Demander confirmation pour une durée inhabituellement longue. Ne jamais inventer une heure de fin.
+- [x] Conserver la date locale d’origine et le décalage horaire des nouvelles crises. Prévoir le cas des fiches anciennes dont le fuseau est inconnu. Tester un passage de Paris à Tokyo avec une crise à 23 h 30 et le lendemain déclaré sans crise.
 
 ### Sauvegarde et récupération
 
-- [ ] Permettre un export de secours du contenu brut si le journal est illisible. Protéger la confidentialité du fichier et préserver l’original.
-- [ ] Demander confirmation de la phrase de passe lors de la création d’une sauvegarde.
-- [ ] Ajouter une commande pour afficher ou masquer temporairement la phrase de passe.
-- [ ] Harmoniser les limites de stockage, de chiffrement, d’export et de restauration. Tester un aller-retour avec un gros journal fictif, caractères accentués compris.
-- [ ] Afficher un message explicite pour chaque refus d’export Android, y compris si un export est déjà en cours.
+- [x] Permettre un export de secours du contenu brut si le journal est illisible. Protéger la confidentialité du fichier et préserver l’original.
+- [x] Demander confirmation de la phrase de passe lors de la création d’une sauvegarde.
+- [x] Ajouter une commande pour afficher ou masquer temporairement la phrase de passe.
+- [x] Harmoniser les limites de stockage, de chiffrement, d’export et de restauration. Tester un aller-retour avec un gros journal fictif, caractères accentués compris.
+- [x] Afficher un message explicite pour chaque refus d’export Android, y compris si un export est déjà en cours.
 
 ### Sécurité des tests et des mises à jour
 
-- [ ] Faire échouer les tests si le stockage de recette est absent. Supprimer le recours à la clé réelle dans [le scénario de conflit](tests/smoke.js).
-- [ ] Arrêter la compilation si la clé de signature est absente. Exiger une option explicite pour en créer une nouvelle.
+- [x] Faire échouer les tests si le stockage de recette est absent. Supprimer le recours à la clé réelle dans [le scénario de conflit](tests/smoke.js).
+- [x] Arrêter la compilation si la clé de signature est absente. Exiger une option explicite pour en créer une nouvelle.
 
 <a id="v080"></a>
 ## v0.8.0 — Performances et fiabilité

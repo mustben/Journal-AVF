@@ -10,9 +10,15 @@ Journal personnel hors ligne pour noter des crises d’algie vasculaire de la fa
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Essayer la version 0.7.0
+## Essayer la version 0.7.1 en cours de validation
 
-Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.7.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.7.1.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+
+- **Chronomètre** — Le bouton ignore les appuis pendant les trois premières secondes et demande confirmation avant une minute. Après quatre heures ou un changement de jour, indique la fin ou choisis la clôture sans heure.
+- **Dates** — La saisie refuse les heures futures et demande confirmation à partir de quatre heures de durée. Une nouvelle crise garde sa date locale de début en voyage. Vérifie les anciennes fiches dont le fuseau est inconnu.
+- **Sauvegardes** — Saisis deux fois la phrase pour créer le fichier, une seule pour le lire. Tu peux l’afficher pendant 20 secondes. Conserve-la séparément.
+- **Journal illisible** — Si le contenu reste accessible, ouvre les sauvegardes depuis l’alerte et exporte une copie de secours chiffrée. Conserve l’original. « Examiner la sauvegarde » permet de lire cette copie dans la 0.7.1, sans réparer ni remplacer le journal.
+
 
 - **Analyse → Consultations** permet d’ajouter un rendez-vous passé ou futur, de préparer des questions puis de consigner des observations. Déplier la fiche pour la modifier ou la supprimer.
 - **Analyse → PDF** conserve les préférences de présentation (graphiques, calendrier et mise en page). Choisir les données sensibles à chaque export. Les prises sont incluses par date de prise, les textes de traitement et de soulagement par date de début de crise. Les symptômes et notes des crises et l’annexe ont leurs propres cases. Pour le carnet, sélectionner les rendez-vous indépendamment de la période puis les rubriques souhaitées. Vérifier l’aperçu avant d’imprimer. Pour une période de plus de 3 660 jours, désactiver le calendrier ou fractionner le rapport.
@@ -46,7 +52,7 @@ Le PDF A4 affiche la médiane des durées et la moyenne des intensités à parti
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.7.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.7.1 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 
@@ -68,7 +74,7 @@ Git protège les **versions du code**, pas les données saisies. Ne jamais ajout
 python tools/build_android.py --sdk <dossier-sdk> --java <dossier-jdk>
 ```
 
-Par défaut, la clé de signature et sa phrase secrète se trouvent dans `~/.journal-avf-signing/`, hors du dépôt. Les sauvegarder dans un emplacement protégé : il faut reprendre **la même clé** pour installer de nouvelles versions par-dessus l’app sans la désinstaller. Les fichiers de construction et l’APK sont ignorés par Git ; l’APK peut être reconstruit avec le script et la chaîne d’outils indiquée.
+Sans clé existante, la compilation s’arrête. Réserver `--create-key` à une nouvelle installation indépendante. Par défaut, la clé de signature et sa phrase secrète se trouvent dans `~/.journal-avf-signing/`, hors du dépôt. Les sauvegarder dans un emplacement protégé : il faut reprendre **la même clé** pour installer de nouvelles versions par-dessus l’app sans la désinstaller. Les fichiers de construction et l’APK sont ignorés par Git ; l’APK peut être reconstruit avec le script et la chaîne d’outils indiquée.
 
 ## Revenir à une version du code
 

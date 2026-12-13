@@ -1,4 +1,6 @@
 async function smoke(stage) {
+  if (typeof storageKey === 'undefined' || storageKey !== 'journal-avf-smoke-only' || window.JournalAndroid)
+    throw Error('Stockage de recette requis');
   const $ = id => document.getElementById(id);
   const assert = (ok, msg) => { if (!ok) throw Error(msg); };
   if (stage === 'start') {
@@ -9,7 +11,10 @@ async function smoke(stage) {
   }
   if (stage === 'end') {
     assert($('start')?.textContent === 'Terminer la crise', 'La crise active ne survit pas au rechargement');
-    await $('start').onclick();
+    await new Promise(resolve=>setTimeout(resolve,3100));
+    const previous=window.confirm;
+    try { window.confirm=()=>true; await $('start').onclick(); }
+    finally { window.confirm=previous; }
     assert($('end').value, 'L’heure de fin n’est pas notée');
     $('pain').value = '8'; $('symptoms').value = 'Œil qui pleure';
     await $('entry').onsubmit(new Event('submit',{cancelable:true}));
@@ -24,8 +29,9 @@ async function smoke(stage) {
     return 'Persistance et filtre';
   }
   if (stage === 'conflict') {
-    const existing = JSON.parse(localStorage.getItem('journal-avf-smoke-only') || localStorage.getItem('journal-avf-v1') || '[]');
-    const key = localStorage.getItem('journal-avf-smoke-only') !== null ? 'journal-avf-smoke-only' : 'journal-avf-v1';
+    const key = storageKey;
+    const existing = JSON.parse(localStorage.getItem(key));
+    assert(Array.isArray(existing) && existing.length, 'Stockage de recette absent');
     const external = {...existing[0],id:'external-change',active:false};
     localStorage.setItem(key,JSON.stringify([...existing,external]));
     await $('start').onclick();
@@ -38,7 +44,7 @@ async function smoke(stage) {
     const sample=[{id:'sample',start:1700000000000,end:null,active:false,approx:false,side:'',pain:'',symptoms:'Note-test',treatment:'',relief:''}];
     const envelope=await protect(sample,'essai-long-123');
     assert(!JSON.stringify(envelope).includes('Note-test'),'Note lisible dans la sauvegarde');
-    assert(JSON.stringify(await unprotect(envelope,'essai-long-123'))===JSON.stringify(sample),'Restauration inexacte');
+    assert(JSON.stringify(await unprotect(envelope,'essai-long-123'))===JSON.stringify(parseJournal(sample).records),'Restauration inexacte');
     let rejected=false; try { await unprotect(envelope,'mot de passe invalide'); } catch { rejected=true; }
     assert(rejected,'Mauvais mot de passe accepté');
     $('prefs').click();

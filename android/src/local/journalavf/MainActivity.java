@@ -57,7 +57,10 @@ public final class MainActivity extends Activity {
 
     private boolean pageReady;
     private ValueCallback<Uri[]> picker;
-    private boolean pendingBackup, picking;
+    private static final int MAX_UNITS = 33000000;
+    // UTF-8 worst case, authentication tag, Base64 padding and JSON envelope.
+    private static final int MAX_FILE = 4 * ((3 * MAX_UNITS + 16 + 2) / 3) + 256;
+    private volatile boolean pendingBackup, picking;
 
     private File backupCache() { return new File(getCacheDir(), "pending-backup.avf"); }
 
@@ -159,15 +162,25 @@ public final class MainActivity extends Activity {
             return getSharedPreferences("avf-journal", MODE_PRIVATE).getString("records", null);
         }
         @JavascriptInterface public boolean writeJournal(String json) {
-            return json != null && json.length() <= 33000000 && getSharedPreferences("avf-journal", MODE_PRIVATE)
+            return json != null && json.length() <= MAX_UNITS && getSharedPreferences("avf-journal", MODE_PRIVATE)
                     .edit().putString("records", json).commit();
         }
         @JavascriptInterface public void saveBackup(String name, String data) {
+            // The WebView bridge serializes calls on its own thread.
+            if (pendingBackup || picking) { runOnUiThread(() -> status("Une opération de fichier est déjà en cours.")); return; }
+            if (data == null || data.isEmpty()) { runOnUiThread(() -> status("Sauvegarde vide.")); return; }
+            if (data.length() > MAX_FILE) { runOnUiThread(() -> status("Sauvegarde trop volumineuse.")); return; }
+            if (name == null || !name.matches("journal-avf-(?:secours-)?[0-9]{4}-[0-9]{2}-[0-9]{2}\\.avf")) {
+                runOnUiThread(() -> status("Nom de sauvegarde invalide.")); return;
+            }
+            try (java.io.Writer writer = Files.newBufferedWriter(backupCache().toPath(), StandardCharsets.UTF_8)) {
+                writer.write(data);
+            } catch (IOException | RuntimeException e) {
+                backupCache().delete();
+                runOnUiThread(() -> status("Impossible de préparer la sauvegarde.")); return;
+            }
+            pendingBackup = true;
             runOnUiThread(() -> {
-                if (pendingBackup || data == null || data.length() > 7000000 || name == null || !name.matches("journal-avf-[0-9-]+\\.avf")) return;
-                try { Files.write(backupCache().toPath(), data.getBytes(StandardCharsets.UTF_8)); }
-                catch (IOException e) { backupCache().delete(); status("Impossible de préparer la sauvegarde."); return; }
-                pendingBackup = true;
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name);
                 try { startActivityForResult(intent, SAVE); }
@@ -197,8 +210,11 @@ public final class MainActivity extends Activity {
         } else if (request == SAVE && pendingBackup) {
             pendingBackup = false;
             if (uri == null) { backupCache().delete(); status("Sauvegarde annulée."); return; }
-            final byte[] payload;
-            try { payload = Files.readAllBytes(backupCache().toPath()); }
+            final File payload;
+            try {
+                payload = File.createTempFile("avf-", ".avf", getCacheDir());
+                Files.move(backupCache().toPath(), payload.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
             catch (IOException e) { status("Sauvegarde interrompue. Recommence et n’utilise pas le fichier vide."); return; }
             finally { backupCache().delete(); }
             new Thread(() -> {
@@ -207,26 +223,33 @@ public final class MainActivity extends Activity {
                 try {
                     try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
                         if (out == null) throw new IOException("No output stream");
-                        out.write(payload);
+                        Files.copy(payload.toPath(), out);
                     }
                     written = true;
-                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                    try (InputStream expected = Files.newInputStream(payload.toPath());
+                         InputStream in = getContentResolver().openInputStream(uri)) {
                         if (in == null) throw new IOException("No input stream");
                         byte[] buffer = new byte[8192];
-                        int offset = 0, count;
+                        byte[] reference = new byte[buffer.length];
+                        int count;
                         while ((count = in.read(buffer)) != -1) {
-                            for (int i = 0; i < count; i++) {
-                                if (offset >= payload.length || payload[offset++] != buffer[i])
-                                    throw new IOException("Backup differs");
+                            int offset = 0;
+                            while (offset < count) {
+                                int n = expected.read(reference, offset, count - offset);
+                                if (n < 0) throw new IOException("Excess bytes");
+                                offset += n;
                             }
+                            for (int i = 0; i < count; i++)
+                                if (reference[i] != buffer[i]) throw new IOException("Backup differs");
                         }
-                        if (offset != payload.length) throw new IOException("Incomplete backup");
+                        if (expected.read() != -1) throw new IOException("Incomplete backup");
                     }
                     message = "Sauvegarde chiffrée enregistrée et vérifiée.";
                 } catch (IOException | RuntimeException e) {
                     message = written ? "Sauvegarde non vérifiée. Conserve ta copie précédente et réessaie dans un autre dossier."
                                       : "Impossible d’écrire la sauvegarde. Réessaie dans un autre dossier.";
                 }
+                payload.delete();
                 final String resultMessage = message;
                 runOnUiThread(() -> { if (!isDestroyed()) status(resultMessage); });
             }, "avf-backup").start();

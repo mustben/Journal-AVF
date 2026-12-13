@@ -1,5 +1,8 @@
 // Disposable WebView only. The Android launcher seeds three fictional favorites.
 async function verifyTags(){
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const check=(v,m)=>{if(!v)throw Error(m)};
   const event={preventDefault(){}};
   const source=records;

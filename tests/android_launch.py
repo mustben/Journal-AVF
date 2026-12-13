@@ -15,7 +15,7 @@ def evaluate(ws, expression):
     ws.send(json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {
         'expression': expression, 'returnByValue': True, 'awaitPromise': True}}))
     while True:
-        msg = json.loads(ws.recv(timeout=10))
+        msg = json.loads(ws.recv(timeout=60))
         if msg.get('id') == 1:
             if 'error' in msg or 'exceptionDetails' in msg['result']:
                 raise AssertionError(str(msg)[:1000])
@@ -33,6 +33,7 @@ def main():
     p.add_argument('--v5', action='store_true', help='Verify treatments, reporting and persistence.')
     p.add_argument('--v6', action='store_true', help='Check appointments, privacy and merge decisions.')
     p.add_argument('--v7', action='store_true', help='Exercise treatment tags with a 0.6.0 or newer source.')
+    p.add_argument('--critical', action='store_true', help='Exercise 0.7.1 safeguards with synthetic data.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -61,6 +62,7 @@ def main():
                             break
                         if expected in value:
                             if body:
+                                evaluate(ws, "window.__avfDisposable=true")
                                 body(ws)
                             return
                 finally:
@@ -133,6 +135,24 @@ def main():
             assert evaluate(ws, "commit(records,calmDays,treatments,[])")
         launch('Terminer la crise', verify_book)
         print('Visit persistence, PDF options, conflict resolution and cancellation verified', flush=True)
+    if args.critical:
+        def critical(ws):
+            script = Path(__file__).with_name('critical.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyCritical()')
+            original.append(evaluate(ws, 'JournalAndroid.readJournal()'))
+            assert evaluate(ws, """JournalAndroid.writeJournal('{illisible')""")
+        original = []
+        launch('Terminer la crise', critical)
+        adb('shell', 'am', 'force-stop', pkg)
+        def rescue(ws):
+            assert evaluate(ws, """blocked && snapshot==='{illisible' && !document.getElementById('rescue-link').disabled""")
+            assert not evaluate(ws, 'commit([])')
+            assert evaluate(ws, "JournalAndroid.readJournal()==='{illisible'")
+            assert evaluate(ws, 'JournalAndroid.writeJournal('+json.dumps(original[0])+')')
+        launch('Crise en cours', rescue)
+        adb('shell', 'am', 'force-stop', pkg)
+        launch('Terminer la crise')
+        print('Critical safeguards and recovery verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):

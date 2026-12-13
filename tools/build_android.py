@@ -14,9 +14,18 @@ def main():
     cli.add_argument('--sdk', default=os.environ.get('ANDROID_HOME'))
     cli.add_argument('--java', default=os.environ.get('JAVA_HOME'))
     cli.add_argument('--key-dir', type=Path, default=Path.home()/'.journal-avf-signing')
+    cli.add_argument('--create-key', action='store_true', help='Create a new signing identity only for a new installation.')
     args = cli.parse_args()
     if not (args.sdk and args.java):
         cli.error('Provide --sdk and --java (or ANDROID_HOME and JAVA_HOME).')
+    args.key_dir = args.key_dir.resolve()
+    if args.key_dir.is_relative_to(ROOT):
+        cli.error('The signing key must stay outside the Git repository.')
+    store, password = args.key_dir/'release.p12', args.key_dir/'release.pass'
+    if store.exists() != password.exists():
+        cli.error('Signing credentials are incomplete. Restore the existing key and password.')
+    if not password.exists() and not args.create_key:
+        cli.error('Missing signing key. Restore the original credentials or use --create-key for a new installation.')
     sdk, jdk = Path(args.sdk).resolve(), Path(args.java).resolve()
     suffix = '.exe' if os.name == 'nt' else ''
     batch = '.bat' if os.name == 'nt' else ''
@@ -40,14 +49,8 @@ def main():
         for dex in sorted((build/'dex').glob('classes*.dex')):
             z.write(dex,dex.name)
     run(bt/('zipalign'+suffix),'-f','4',unsigned,aligned)
-    args.key_dir = args.key_dir.resolve()
-    if args.key_dir.is_relative_to(ROOT):
-        cli.error('The signing key must stay outside the Git repository.')
-    args.key_dir.mkdir(mode=0o700,parents=True,exist_ok=True)
-    store, password = args.key_dir/'release.p12', args.key_dir/'release.pass'
-    if store.exists() != password.exists():
-        cli.error('Signing credentials are incomplete. Restore the existing key and password.')
     if not password.exists():
+        args.key_dir.mkdir(mode=0o700,parents=True,exist_ok=True)
         with password.open('x',encoding='ascii') as f:
             f.write(secrets.token_urlsafe(32))
         env['AVF_KEY_PASS'] = password.read_text(encoding='ascii')

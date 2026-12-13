@@ -1,4 +1,7 @@
 async function suivi(stage) {
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const get=id=>document.getElementById(id);
   const check=(ok,message)=>{if(!ok)throw Error(message)};
   if(stage==='dashboard'){

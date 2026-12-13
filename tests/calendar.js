@@ -1,5 +1,8 @@
 // Disposable journal only. Restore the initial active entry for the widget test.
 async function verifyV4(){
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const check=(ok,msg)=>{if(!ok)throw Error(msg)};
   const original=records, calm=calmDays;
   const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(23,0,0,0);

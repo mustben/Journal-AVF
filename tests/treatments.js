@@ -1,5 +1,8 @@
 // Run only on a disposable journal containing one active crisis.
 async function verifyTreatments(){
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const check=(v,msg)=>{if(!v)throw Error(msg)};
   const event={preventDefault(){}};
   const original=records;

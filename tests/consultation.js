@@ -1,4 +1,7 @@
 async function verifyV3(){
+  if(window.JournalAndroid ? window.__avfDisposable!==true :
+     typeof storageKey==='undefined'||storageKey!=='journal-avf-smoke-only')
+    throw Error('Stockage de recette requis');
   const $=id=>document.getElementById(id), check=(ok,msg)=>{if(!ok)throw Error(msg)};
   check($('calm-date'),'Suivi des jours calmes absent');
   const today=new Date();today.setHours(12,0,0,0);

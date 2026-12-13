@@ -150,6 +150,11 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
 <section id="home">
+  <div id="rescue-notice" class="card" hidden>
+    <h2>Journal indisponible</h2>
+    <p id="rescue-text"></p>
+    <button id="rescue-link" class="primary full">Ouvrir les sauvegardes</button>
+  </div>
   <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><div id="live-treatments" hidden>
       <h3>Noter une prise maintenant</h3>
       <div id="live-tags"></div>
@@ -173,7 +178,7 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   <button id="reset-filter" class="full">Effacer les filtres</button><div id="history"></div>
 </section>
 <section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p>
-  <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><label class="check" id="unknown-wrap" hidden><input type="checkbox" id="unknown-end"> Clôturer sans heure de fin</label><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
+  <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><p class="hint" id="zone-hint"></p><label class="check" id="unknown-wrap" hidden><input type="checkbox" id="unknown-end"> Clôturer sans heure de fin</label><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
     <fieldset class="options"><legend>Côté de la douleur</legend><div class="chips" id="side-choices"></div><input id="side" type="hidden"></fieldset>
     <fieldset class="options"><legend>Intensité (0 à 10)</legend><div class="chips" id="pain-choices"></div><input id="pain" type="hidden"><p class="hint" id="pain-hint">Non renseignée</p></fieldset>
     <fieldset class="options"><legend>Symptômes associés</legend><div class="chips" id="symptom-choices"></div><label>Note libre<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label></fieldset>
@@ -266,7 +271,16 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   <h2>Historique des prises</h2><div id="dose-list"></div>
 </section>
 <section id="settings"  hidden><button class="topback" data-home>← Journal</button><h1>Réglages</h1><div class="card"><label>Apparence<select id="theme"><option value="dark">Ambre</option><option value="black">Noir AMOLED</option><option value="light">Clair</option></select></label>
-<label class="check"><input type="checkbox" id="large"> Agrandir le texte</label></div><h2>Sauvegardes</h2><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Examiner la sauvegarde</button>
+<label class="check"><input type="checkbox" id="large"> Agrandir le texte</label></div><h2>Sauvegardes</h2><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><div id="rescue-info" class="card" hidden>Le contenu illisible sera conservé tel quel dans un fichier de secours chiffré. L’original ne sera pas modifié. Ce fichier permet une récupération manuelle, sans garantie de réparation.</div>
+<label>Phrase de passe (12 caractères minimum)<input id="pass" type="password" autocomplete="off" maxlength="256"></label><label>Confirmer la phrase pour créer une sauvegarde<input id="pass-again" type="password" maxlength="256" autocomplete="off"></label>
+<button id="reveal" type="button" class="full" aria-pressed="false">Afficher les phrases pendant 20 s</button>
+<p class="subtle">Garde cette phrase de passe : elle n’est ni stockée ni récupérable.</p><button class="primary full" id="backup">Créer une sauvegarde chiffrée</button><h3>Ouvrir une sauvegarde</h3><p class="hint">Pour la lecture, saisis uniquement la première phrase. Un fichier de secours peut être consulté en lecture seule.</p><label>Choisir une sauvegarde à restaurer<input id="restoreFile" type="file" accept=".avf,application/octet-stream"></label><button class="full" id="restore">Examiner la sauvegarde</button>
+  <div class="card" id="raw-view" hidden>
+    <h3>Secours · lecture seule</h3>
+    <p>Cette copie peut contenir des données personnelles. Le journal reste inchangé.</p>
+    <label>Contenu brut<textarea id="raw-content" readonly rows="8"></textarea></label>
+    <button class="full" id="close-raw">Fermer la copie</button>
+  </div>
   <div id="restore-panel" hidden>
     <h2>Aperçu de la restauration</h2>
     <div id="restore-info" class="card"></div>
@@ -287,6 +301,8 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
 'use strict';
 window.__errs=[];addEventListener('error',e=>window.__errs.push(String(e.message)));
 const $=id=>document.getElementById(id), storageKey='journal-avf-v1';
+// 33 million UTF-16 units, at most three UTF-8 bytes per unit, plus GCM tag and envelope.
+const MAX_UNITS=33000000, MAX_FILE=4*Math.ceil((3*MAX_UNITS+16)/3)+256;
 const nativeStore=window.JournalAndroid;
 const readStored=()=>nativeStore?nativeStore.readJournal()??localStorage.getItem(storageKey):localStorage.getItem(storageKey);
 function writeStored(raw){
@@ -298,6 +314,41 @@ const dateOnly=t=>new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium'}).format(t
 const timeText=t=>new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit'}).format(t);
 const local=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
 const day=t=>local(t).slice(0,10), minutes=(a,b)=>Math.round((b-a)/60000);
+// Offsets are signed minutes east of UTC. Never reinterpret an unchanged input on travel.
+const offsetAt=t=>-new Date(t).getTimezoneOffset();
+const wallTime=(t,offset)=>new Date(t+(offset??offsetAt(t))*60000);
+const wallInput=(t,offset)=>wallTime(t,offset).toISOString().slice(0,16);
+const attackLocal=r=>wallInput(r.start,r.startOffset);
+const attackDay=r=>r.startDay??attackLocal(r).slice(0,10);
+const originFormat=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+const attackDate=r=>originFormat.format(wallTime(r.start,r.startOffset));
+const originFields=start=>({startOffset:offsetAt(start),startDay:day(start)});
+function dateFields(r){
+  const fields={};
+  if(r.startOffset!==undefined||r.startDay!==undefined){
+    if(!Number.isInteger(r.startOffset)||Math.abs(r.startOffset)>840||!validDay(r.startDay)||
+       r.startDay!==attackLocal(r).slice(0,10))throw Error('Date locale invalide');
+    fields.startOffset=r.startOffset;fields.startDay=r.startDay;
+    if(r.estimatedZone===true)fields.estimatedZone=true;
+  }
+  if(r.endOffset!==undefined){
+    if(r.end===null||!Number.isInteger(r.endOffset)||Math.abs(r.endOffset)>840)throw Error('Décalage de fin invalide');
+    fields.endOffset=r.endOffset;
+  }
+  return fields;
+}
+function consolidateDates(list,calm){
+  for(const r of list){
+    if(r.startOffset===undefined){
+      // A legacy record may have crossed midnight after a move. Do not erase the declaration.
+      if(calm[attackDay(r)])continue;
+      Object.assign(r,originFields(r.start),{estimatedZone:true});
+    }
+    if(r.end!==null&&r.endOffset===undefined)r.endOffset=offsetAt(r.end);
+    if(!r.estimatedZone)delete calm[attackDay(r)];
+  }
+  return list;
+}
 const validTime=t=>Number.isSafeInteger(t)&&t>=0&&t<253402250000000;
 const texts=['symptoms','treatment','relief'];
 let records=[],calmDays=Object.create(null),editing=null,blocked=false,snapshot=null;
@@ -321,7 +372,7 @@ function offerUndo(before,refresh){
   });
 }
 function show(id){
-  if(id!=='settings'){cancelRestore();$('pass').value='';$('restoreFile').value=''}
+  if(id!=='settings'){cancelRestore();clearPass();closeRaw();$('restoreFile').value=''}
   if(id!=='report'&&!$('report').hidden)resetSharing();
   for(const name of ['home','edit','report','settings','dates','meds']) $(name).hidden=name!==id;
   $('bottom').hidden=id==='edit';
@@ -338,7 +389,7 @@ function validate(list){
        (r.end!==null&&(!validTime(r.end)||r.end<r.start))||typeof r.active!=='boolean'||(r.active&&(r.end!==null||++active>1))||typeof r.approx!=='boolean'||
        !['','Gauche','Droite','Des deux côtés'].includes(r.side)||typeof r.pain!=='string'||!/^(?:[0-9]|10)?$/.test(r.pain)||
        texts.some(k=>typeof r[k]!=='string'||r[k].length>1000)) throw Error('Format de crise invalide');
-    ids.add(r.id);return {id:r.id,start:r.start,end:r.end,active:r.active,approx:r.approx,side:r.side,pain:r.pain,symptoms:r.symptoms,treatment:r.treatment,relief:r.relief};
+    ids.add(r.id);return {id:r.id,start:r.start,end:r.end,active:r.active,approx:r.approx,side:r.side,pain:r.pain,symptoms:r.symptoms,treatment:r.treatment,relief:r.relief,...dateFields(r)};
   });
 }
 const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
@@ -384,12 +435,12 @@ function validateTreatments(data){
 function parseJournal(payload){
   const appointments=payload?.version===4?validateVisits(payload.visits):[];
   const meds=payload?.version>=3?validateTreatments(payload.treatments):{library:[],doses:[]};
-  if(Array.isArray(payload))return {records:validate(payload),calm:Object.create(null),meds,appointments};
+  if(Array.isArray(payload))return {records:consolidateDates(validate(payload),{}),calm:Object.create(null),meds,appointments};
   if(![2,3,4].includes(payload?.version)||!payload.calm||typeof payload.calm!=='object'||Array.isArray(payload.calm))throw Error('Format de journal invalide');
   const entries=Object.entries(payload.calm);
   if(entries.length>20000||entries.some(([d,v])=>!validDay(d)||v!==true))throw Error('Jours calmes invalides');
   const clean=validate(payload.records),calm=Object.assign(Object.create(null),payload.calm);
-  for(const r of clean)delete calm[day(r.start)];
+  consolidateDates(clean,calm);
   return {records:clean,calm,meds,appointments};
 }
 const journalPayload=(list,calm,meds=treatments,appointments=visits)=>appointments.length?
@@ -401,6 +452,7 @@ async function commit(next,nextCalm=calmDays,meds=treatments,appointments=visits
   const write=()=>{
     if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
     const clean=parseJournal(journalPayload(next,nextCalm,meds,appointments)),raw=JSON.stringify(journalPayload(clean.records,clean.calm,clean.meds,clean.appointments));
+    if(raw.length>MAX_UNITS){tell('Limite du journal atteinte. Modification non enregistrée. Exporte une sauvegarde.');return false}
     writeStored(raw);records=clean.records;calmDays=clean.calm;treatments=clean.meds;visits=clean.appointments;snapshot=raw;return true;
   };
   try{
@@ -410,7 +462,7 @@ async function commit(next,nextCalm=calmDays,meds=treatments,appointments=visits
   }
   catch{tell('Impossible d’enregistrer. Le journal précédent n’a pas été modifié.');return false}
 }
-function create(start,active){return {id:crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),start,end:null,active,approx:false,side:'',pain:'',symptoms:'',treatment:'',relief:''}}
+function create(start,active){return {...originFields(start),id:crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),start,end:null,active,approx:false,side:'',pain:'',symptoms:'',treatment:'',relief:''}}
 const current=()=>records.find(r=>r.active);
 const decimal=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
 const weekday=new Intl.DateTimeFormat('fr-FR',{weekday:'short'});
@@ -430,13 +482,13 @@ window.addEventListener('focus',refreshDashboard);
 document.addEventListener('visibilitychange',refreshDashboard);
 setInterval(refreshDashboard,30000);
 function dashboard(sorted,active){
-  const recent=sorted[0],today=new Date();
+  const today=new Date(),recent=sorted.find(r=>r.start<=today.getTime());
   lastDashboardDay=day(today.getTime());
   $('last-label').textContent=active?'Crise en cours':recent?'Dernière crise':'Mon journal';
-  $('last-attack').textContent=active?(active.approx?'Vers ':'')+timeText(active.start):recent?(recent.approx?'≈ ':'')+dateText(recent.start):'Aucune crise enregistrée';
+  $('last-attack').textContent=active?(active.approx?'Vers ':'')+attackLocal(active).slice(11):recent?(recent.approx?'≈ ':'')+attackDate(recent):'Aucune crise enregistrée';
   const bins=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()-6+i);return {date:d,count:0}});
   const byDay=new Map(bins.map(b=>[day(b.date.getTime()),b]));
-  const week=sorted.filter(r=>{const b=byDay.get(day(r.start));if(!b)return false;b.count++;return true});
+  const week=sorted.filter(r=>{const b=byDay.get(attackDay(r));if(!b)return false;b.count++;return true});
   const pains=week.filter(r=>r.pain!=='').map(r=>Number(r.pain));
   const durations=week.filter(r=>r.end!==null).map(r=>(r.end-r.start)/60000);
   const mean=values=>values.reduce((sum,n)=>sum+n,0)/values.length;
@@ -474,7 +526,7 @@ function calendar(){
   $('prev').disabled=monthStart<='0001-01-01';
   const counts=new Map();
   for(const r of records){
-    const d=day(r.start);
+    const d=attackDay(r);
     counts.set(d,(counts.get(d)||0)+1);
   }
   const grid=$('grid');
@@ -505,10 +557,24 @@ $('next').onclick=()=>{monthStart=moveMonth(1);calendar()};
 $('today').onclick=()=>pickDay(day(Date.now()));
 $('all').onclick=()=>{filterDay='';historyList()};
 function home(){
-  show('home');const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
+  show('home');
+  if(blocked){
+    $('rescue-notice').hidden=false;
+    $('home').querySelector('.hero').hidden=true;
+    $('home').querySelector('.week').hidden=true;
+    $('trends').hidden=true;
+    for(const id of ['agenda','therapy','consult'])$(id).disabled=true;
+    const readable=typeof snapshot==='string';
+    $('rescue-text').textContent=readable?'Le journal ne peut pas être interprété. Fais une copie de secours chiffrée avant toute intervention.':'Impossible de lire le stockage. Ne désinstalle pas l’application. Réessaie après redémarrage.';
+    $('rescue-info').hidden=!readable;
+    $('backup').disabled=!readable;
+    $('backup').textContent='Exporter une copie de secours chiffrée';
+    return;
+  }
+  const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
   $('quick-dose').hidden=!active;
   renderLive(active);
-  $('quick').textContent=active?(active.approx?'Début approximatif · ':'Début · ')+dateText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
+  $('quick').textContent=active?(active.approx?'Début approximatif · ':'Début · ')+attackDate(active)+'.':'Un appui suffit pour retenir l’heure.';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
   dashboard(sorted,active);tick();
   $('calm-date').max=day(Date.now());if(!$('calm-date').value||$('calm-date').value>$('calm-date').max)$('calm-date').value=$('calm-date').max;
@@ -520,7 +586,7 @@ function home(){
 function historyList(){
   const q=fold($('query').value.trim()),side=$('side-filter').value,min=$('min-pain').value;
   const linked=new Set(treatments.doses.filter(d=>q&&fold(d.name).includes(q)).map(d=>d.link));
-  const sorted=records.filter(r=>(!filterDay||day(r.start)===filterDay)&&(!side||side===r.side)&&
+  const sorted=records.filter(r=>(!filterDay||attackDay(r)===filterDay)&&(!side||side===r.side)&&
     (!min||(r.pain!==''&&Number(r.pain)>=Number(min)))&&
     (!q||linked.has(r.id)||fold(texts.map(k=>r[k]).join(' ')).includes(q))).sort((a,b)=>b.start-a.start);
   $('history-title').textContent=filterDay?dateOnly(new Date(filterDay+'T12:00')):'Historique';
@@ -528,17 +594,17 @@ function historyList(){
   const h=$('history');h.replaceChildren();if(!sorted.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune fiche correspondante.';h.append(p)}
   for(const r of sorted){
     const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('span'),score=document.createElement('span');
-    b.className='row';title.textContent=(r.approx?'≈ ':'')+dateText(r.start);meta.className='meta';score.className='intensity';
+    b.className='row';title.textContent=(r.approx?'≈ ':'')+attackDate(r);meta.className='meta';score.className='intensity';
     score.textContent=r.pain!==''?r.pain+'/10':'';
     const symptom=r.symptoms.length>110?r.symptoms.slice(0,110)+'…':r.symptoms;
     meta.textContent=[r.active?'En cours':r.end===null?'Durée non notée':minutes(r.start,r.end)+' min',r.side,symptom.replace(/\n+/g,' · ')].filter(Boolean).join(' · ');
     b.append(title,score,meta);b.onclick=()=>openEdit(r);h.append(b);
   }
-  if(blocked)tell('Le stockage local est indisponible ou illisible. Rien ne sera écrasé.');
+
 }
 function renderDay(){
   calendar();
-  const d=$('calm-date').value,has=records.some(r=>day(r.start)===d),calm=!!calmDays[d];
+  const d=$('calm-date').value,has=records.some(r=>attackDay(r)===d),calm=!!calmDays[d];
   $('calm-state').textContent=has?'Crise notée':calm?'Aucune crise déclarée':'Non renseigné';
   $('calm-action').hidden=has;
   $('calm-action').disabled=!validDay(d)||d>day(Date.now());
@@ -547,7 +613,7 @@ function renderDay(){
 $('calm-date').oninput=()=>{const d=$('calm-date').value;if(validDay(d)&&d<=day(Date.now()))pickDay(d);else renderDay()};
 $('calm-action').onclick=async()=>{
   const d=$('calm-date').value;
-  if(!validDay(d)||d>day(Date.now())||records.some(r=>day(r.start)===d))return;
+  if(!validDay(d)||d>day(Date.now())||records.some(r=>attackDay(r)===d))return;
   const next={...calmDays};if(next[d])delete next[d];else next[d]=true;
   if(await commit(records,next)){renderDay();dashboard([...records].sort((a,b)=>b.start-a.start),current());}
 };
@@ -569,7 +635,10 @@ setChoices('side',['Gauche','Droite','Des deux côtés']);
 setChoices('pain',Array.from({length:11},(_,i)=>String(i)));
 setChoices('symptom',symptomOptions);
 function openEdit(r){
-  editing=r||null;show('edit');$('entry').reset();$('end').setCustomValidity('');$('begin').value=local(r?.start??Date.now());$('end').value=r?.end==null?'':local(r.end);
+  editing=r||null;show('edit');$('entry').reset();$('end').setCustomValidity('');$('begin').value=r?attackLocal(r):local(Date.now());$('end').value=r?.end==null?'':wallInput(r.end,r.endOffset);
+  $('zone-hint').textContent=!r?'':r.startOffset===undefined||r.estimatedZone?
+    'Ancienne fiche · fuseau d’origine inconnu. Vérifie la date affichée.':
+    r.startOffset!==offsetAt(r.start)?'Début affiché dans le fuseau de saisie. Une heure modifiée utilise le fuseau actuel.':'';
   $('approx').checked=r?.approx??false;for(const k of ['side','pain','treatment','relief']) $(k).value=r?.[k]??'';
   updateChoice('side');updateChoice('pain');
   const lines=(r?.symptoms??'').split('\n');
@@ -584,26 +653,39 @@ $('unknown-end').onchange=()=>{
   $('end').disabled=$('unknown-end').checked;
   if($('end').disabled)$('end').value='';
 };
+let savingQuick=false;
 $('start').onclick=async()=>{
+  if(savingQuick||blocked)return;
+  savingQuick=true;
+  try{
   const r=current();if(r){
     const elapsed=Date.now()-r.start;
-    if(elapsed<0||elapsed>=4*3600000||day(r.start)!==day(Date.now())){
+    if(elapsed>=0&&elapsed<3000){tell('Début enregistré. Attends trois secondes avant de terminer.');return}
+    if(elapsed<0||elapsed>=4*3600000||attackDay(r)!==day(Date.now())){
       openEdit(r);
       tell('Vérifie la fin de la crise. Indique une heure, coche la clôture sans heure ou reviens au journal pour la laisser en cours.');
       return;
     }
-    const done={...r,active:false,end:Math.max(r.start,Date.now())};if(await commit(records.map(x=>x===r?done:x)))openEdit(done)}
+    if(elapsed<60000&&!confirm('La crise vient de commencer. Confirmer sa fin maintenant ?'))return;
+    const end=Date.now();
+    const done={...r,active:false,end,endOffset:offsetAt(end)};if(await commit(records.map(x=>x===r?done:x)))openEdit(done)}
   else if(await commit([...records,create(Date.now(),true)]))home();
+  }finally{savingQuick=false}
 };
 $('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
 $('follow').onclick=home;
-window.openQuick=()=>{home();$('start').focus();};
+window.openQuick=()=>{home();$(blocked?'rescue-link':'start').focus();};
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
-  e.preventDefault();const start=editing&&$('begin').value===local(editing.start)?editing.start:new Date($('begin').value).getTime();
+  e.preventDefault();const start=editing&&$('begin').value===attackLocal(editing)?editing.start:new Date($('begin').value).getTime();
   let end=$('end').value?new Date($('end').value).getTime():null;
-  if(editing?.end!=null&&$('end').value===local(editing.end))end=editing.end;
+  if(editing?.end!=null&&$('end').value===wallInput(editing.end,editing.endOffset))end=editing.end;
+  const now=Date.now();
+  if(!validTime(start)||start>now){tell('Le début de la crise doit être passé.');$('begin').focus();return}
+  if(end!==null&&(!validTime(end)||end>now)){tell('La fin de la crise ne peut pas être future.');$('end').focus();return}
+  if(end!==null&&end-start>=4*3600000&&(editing?.start!==start||editing?.end!==end)&&
+     !confirm('Durée saisie : '+minutes(start,end)+' minutes. Confirmer ces dates et heures ?'))return;
   if(end!==null&&end<start){$('end').setCustomValidity('La fin doit être à la même heure ou après le début.');$('end').reportValidity();return}
   const selected=chosenSymptoms(), note=$('symptoms').value.trim(), original=editing?.symptoms??'', originalLines=original.split('\n');
   const isOption=line=>symptomOptions.includes(line);
@@ -620,6 +702,12 @@ $('entry').onsubmit=async e=>{
   if(symptomText.length>1000){tell('Raccourcis la note : symptômes et note sont limités à 1 000 caractères.');$('symptoms').focus();return;}
   const r={...(editing??create(start,false)),start,end,active:!!editing?.active&&end===null&&!$('unknown-end').checked,approx:$('approx').checked,
     side:$('side').value,pain:$('pain').value,symptoms:symptomText,treatment:$('treatment').value.trim(),relief:$('relief').value.trim()};
+  if(editing?.start!==start){
+    Object.assign(r,originFields(start));
+    delete r.estimatedZone;
+  }
+  if(end===null)delete r.endOffset;
+  else if(end!==editing?.end)r.endOffset=offsetAt(end);
   const doses=collectDoses(r.id);
   if(!doses)return;
   if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r],calmDays,{...treatments,doses})){home();tell('Fiche enregistrée sur cet appareil.');}
@@ -753,7 +841,7 @@ function pdfExtras(list,from,to,ok){
   if($('graphs').checked){
     const chart=element('div','','weekday-chart');
     const bins=Array(7).fill(0);
-    for(const r of list)bins[(new Date(r.start).getDay()+6)%7]++;
+    for(const r of list)bins[(wallTime(r.start,r.startOffset).getUTCDay()+6)%7]++;
     heading('Crises notées par jour de semaine');
     ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach((label,i)=>{
       const row=element('div',''),bar=element('i','');
@@ -766,7 +854,7 @@ function pdfExtras(list,from,to,ok){
     heading('Calendrier des débuts de crise');
     line('Nombre de crises · 0 = aucune crise déclarée · ? = jour non renseigné');
     const counts=new Map();
-    for(const r of list){const d=day(r.start);counts.set(d,(counts.get(d)||0)+1)}
+    for(const r of list){const d=attackDay(r);counts.set(d,(counts.get(d)||0)+1)}
     let grid;
     for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000){
       const date=new Date(t),key=date.toISOString().slice(0,10);
@@ -787,12 +875,12 @@ function pdfExtras(list,from,to,ok){
     const doses=treatments.doses.filter(d=>day(d.at)>=from&&day(d.at)<=to).sort((a,b)=>a.at-b.at);
     for(const d of doses)line(doseText(d));
     if(!doses.length)line('Aucune prise structurée sur cette période.');
-    for(const r of list)if(r.treatment||r.relief)line([dateText(r.start),r.treatment,r.relief].filter(Boolean).join(' · '));
+    for(const r of list)if(r.treatment||r.relief)line([attackDate(r),r.treatment,r.relief].filter(Boolean).join(' · '));
   }
   if($('notes-toggle').checked){
     heading('Symptômes et notes personnelles');
     if(!list.some(r=>r.symptoms))line('Aucune note sur cette période.');
-    for(const r of list)if(r.symptoms)line(dateText(r.start)+' · '+r.symptoms);
+    for(const r of list)if(r.symptoms)line(attackDate(r)+' · '+r.symptoms);
   }
   const picked=new Set([...$('visit-options').querySelectorAll(':checked')].map(i=>i.value));
   for(const v of visits.filter(v=>picked.has(v.id)).sort((a,b)=>a.when-b.when)){
@@ -807,9 +895,9 @@ function pdfExtras(list,from,to,ok){
 function report(){
   const from=$('from').value,to=$('to').value,ok=validDay(from)&&validDay(to)&&from<=to&&to<=day(Date.now());
   const inRange=d=>d>=from&&d<=to;
-  const list=ok?records.filter(r=>inRange(day(r.start))).sort((a,b)=>a.start-b.start):[];
+  const list=ok?records.filter(r=>inRange(attackDay(r))).sort((a,b)=>a.start-b.start):[];
   $('period').textContent=ok?'Du '+dateOnly(new Date(from+'T12:00'))+' au '+dateOnly(new Date(to+'T12:00')):'Choisis une période valide.';
-  const attacked=new Set(list.map(r=>day(r.start))),calm=ok?Object.keys(calmDays).filter(d=>inRange(d)&&!attacked.has(d)).length:0;
+  const attacked=new Set(list.map(r=>attackDay(r))),calm=ok?Object.keys(calmDays).filter(d=>inRange(d)&&!attacked.has(d)).length:0;
   const span=ok?(Date.parse(to)-Date.parse(from))/86400000+1:0;
   for(const [id,value] of Object.entries({total:list.length,documented:attacked.size+calm,'attack-days':attacked.size,'calm-total':calm,'unknown-total':span-attacked.size-calm}))$(id).textContent=ok?String(value):'—';
   $('print').disabled=!ok;
@@ -820,7 +908,7 @@ function report(){
   stats.hidden=!ok||mode!=='stats';
   if(ok){
     const total=Math.round(times.reduce((sum,t)=>sum+t,0));
-    const night=list.filter(r=>{const h=new Date(r.start).getHours();return h<6||h>=22}).length;
+    const night=list.filter(r=>{const h=wallTime(r.start,r.startOffset).getUTCHours();return h<6||h>=22}).length;
     const duration=n?Math.floor(total/60)+' h '+String(total%60).padStart(2,'0')+' min':'—';
     stats.innerHTML='<strong>'+list.length+' crise(s) · '+(attacked.size+calm)+' / '+span+' jours renseignés</strong><br>'+
       'Durée cumulée · '+duration+' ('+n+'/'+list.length+' fiches)<br>'+
@@ -832,7 +920,7 @@ function report(){
   $('pain-average').textContent=pains.length?decimal.format(pains.reduce((a,b)=>a+b,0)/pains.length)+'/10':'—';
   $('duration-basis').textContent='Durée médiane · '+n+'/'+list.length+' fiches';
   $('pain-basis').textContent='Intensité moyenne · '+pains.length+'/'+list.length+' fiches';
-  const bins=Array(24).fill(0);for(const r of list)bins[new Date(r.start).getHours()]++;
+  const bins=Array(24).fill(0);for(const r of list)bins[wallTime(r.start,r.startOffset).getUTCHours()]++;
   const peak=Math.max(1,...bins),labels=[];
   $('hour-bins').replaceChildren(...bins.map((count,i)=>{const b=document.createElement('span');b.className='hour-bar';b.dataset.count=count;b.style.setProperty('--height',count?Math.max(3,100*count/peak)+'%':'0%');b.title=String(i).padStart(2,'0')+' h : '+count;if(count)labels.push(b.title);return b;}));
   $('hour-bins').setAttribute('aria-label',labels.join(' · ')||'Aucune heure enregistrée');
@@ -845,7 +933,7 @@ function report(){
   $('appendix').hidden=!ok||!detail||!list.length;
   $('appendix-note').textContent='≈ heure approximative · — non renseigné.';
   const rowFor=r=>{const tr=document.createElement('tr'),when=document.createElement('td'),data=document.createElement('td');
-    when.textContent=(r.approx?'≈ ':'')+dateText(r.start)+'\n'+(r.end===null?(r.active?'En cours':'Durée non notée'):minutes(r.start,r.end)+' min');
+    when.textContent=(r.approx?'≈ ':'')+attackDate(r)+'\n'+(r.end===null?(r.active?'En cours':'Durée non notée'):minutes(r.start,r.end)+' min');
     const fields=[['Côté',r.side],['Intensité',r.pain!==''?r.pain+'/10':'']];
     for(const [label,value] of fields){const p=document.createElement('p'),strong=document.createElement('strong');strong.textContent=label+' : ';p.append(strong,value||'—');data.append(p)}
     tr.append(when,data);return tr;};
@@ -857,15 +945,107 @@ $('print').onclick=()=>{
   if(window.JournalAndroid)window.JournalAndroid.print();else window.print();
 };
 $('prefs').onclick=()=>show('settings');
-const encode=b=>btoa(Array.from(new Uint8Array(b),n=>String.fromCharCode(n)).join(''));
-const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+$('rescue-link').onclick=()=>$('prefs').click();
+let hideTimer;
+function conceal(){
+  clearTimeout(hideTimer);
+  $('pass').type=$('pass-again').type='password';
+  $('reveal').textContent='Afficher les phrases pendant 20 s';
+  $('reveal').setAttribute('aria-pressed','false');
+}
+function clearPass(){conceal();$('pass').value=$('pass-again').value=''}
+$('reveal').onclick=()=>{
+  if($('pass').type==='text'){conceal();return}
+  $('pass').type=$('pass-again').type='text';
+  $('reveal').textContent='Masquer les phrases';
+  $('reveal').setAttribute('aria-pressed','true');
+  hideTimer=setTimeout(conceal,20000);
+};
+function closeRaw(){
+  $('raw-view').hidden=true;
+  $('raw-content').value='';
+}
+$('close-raw').onclick=closeRaw;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){conceal();closeRaw()}});
+window.addEventListener('blur',conceal);
+// Base64 in aligned chunks avoids allocating an array of millions of JS strings.
+function encode(data){
+  const bytes=new Uint8Array(data),chunks=[];
+  for(let i=0;i<bytes.length;i+=24576)chunks.push(btoa(String.fromCharCode(...bytes.subarray(i,i+24576))));
+  return chunks.join('');
+}
+function decode(s){
+  if(s.length%4!==0)throw Error('Base64 invalide');
+  const bytes=new Uint8Array(s.length/4*3);
+  let pos=0;
+  for(let i=0;i<s.length;i+=32768){
+    const chunk=atob(s.slice(i,i+32768));
+    for(let k=0;k<chunk.length;k++)bytes[pos++]=chunk.charCodeAt(k);
+  }
+  return bytes.subarray(0,pos);
+}
 async function keyFor(pass,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function protect(list,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(pass,salt),new TextEncoder().encode(JSON.stringify(list)));return {v:1,salt:encode(salt),iv:encode(iv),data:encode(data)}}
-async function unprotect(envelope,pass){if(envelope?.v!==1||typeof envelope.salt!=='string'||typeof envelope.iv!=='string'||typeof envelope.data!=='string'||envelope.data.length>7000000)throw Error('Sauvegarde invalide');const salt=decode(envelope.salt),iv=decode(envelope.iv);if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},await keyFor(pass,salt),decode(envelope.data));const payload=JSON.parse(new TextDecoder().decode(plain)),clean=parseJournal(payload);return journalPayload(clean.records,clean.calm,clean.meds,clean.appointments)}
+// Emergency files preserve the original UTF-16 code units, even for malformed JSON.
+const rescueAAD=new TextEncoder().encode('journal-avf-rescue-utf16le');
+function rescueBytes(raw){
+  const bytes=new DataView(new ArrayBuffer(raw.length*2));
+  for(let i=0;i<raw.length;i++)bytes.setUint16(2*i,raw.charCodeAt(i),true);
+  return bytes.buffer;
+}
+function rescueText(buffer){
+  const view=new DataView(buffer);
+  if(view.byteLength%2||view.byteLength>MAX_UNITS*2)throw Error('Copie invalide');
+  const parts=[];
+  for(let i=0;i<view.byteLength;i+=32768){
+    const chunk=[];
+    for(let k=i;k<Math.min(i+32768,view.byteLength);k+=2)chunk.push(view.getUint16(k,true));
+    parts.push(String.fromCharCode(...chunk));
+  }
+  return parts.join('');
+}
+function cipherParams(iv,rescue){
+  return rescue?{name:'AES-GCM',iv,additionalData:rescueAAD}:{name:'AES-GCM',iv};
+}
+async function protect(list,pass,rescue=false){
+  const raw=rescue?list:JSON.stringify(list);
+  if(typeof raw!=='string'||raw.length>MAX_UNITS)throw Error('Journal trop volumineux pour cet export.');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt(cipherParams(iv,rescue),await keyFor(pass,salt),
+    rescue?rescueBytes(raw):new TextEncoder().encode(raw));
+  return {v:rescue?'rescue-1':1,salt:encode(salt),iv:encode(iv),data:encode(data)};
+}
+async function unprotect(envelope,pass){
+  const rescue=envelope?.v==='rescue-1';
+  if((!rescue&&envelope?.v!==1)||typeof envelope.salt!=='string'||envelope.salt.length!==24||
+    typeof envelope.iv!=='string'||envelope.iv.length!==16||typeof envelope.data!=='string'||
+    envelope.data.length>MAX_FILE)throw Error('Sauvegarde invalide');
+  const salt=decode(envelope.salt),iv=decode(envelope.iv);
+  if(salt.length!==16||iv.length!==12)throw Error('Sauvegarde invalide');
+  const plain=await crypto.subtle.decrypt(cipherParams(iv,rescue),await keyFor(pass,salt),decode(envelope.data));
+  if(rescue)return rescueText(plain);
+  const raw=new TextDecoder('utf-8',{fatal:true}).decode(plain);
+  if(raw.length>MAX_UNITS)throw Error('Taille invalide');
+  const clean=parseJournal(JSON.parse(raw));
+  return journalPayload(clean.records,clean.calm,clean.meds,clean.appointments);
+}
 function password(){if(!crypto.subtle)throw Error('Le chiffrement est indisponible dans cet environnement.');const p=$('pass').value;if(p.trim().length<12)throw Error('Choisis une phrase de passe d’au moins 12 caractères.');return p}
 $('backup').onclick=async()=>{
   const b=$('backup');b.disabled=true;
-  try{if(blocked)throw Error('Journal indisponible.');const data=JSON.stringify(await protect(journalPayload(records,calmDays),password()));if(data.length>7000000)throw Error('Sauvegarde trop volumineuse.');const name='journal-avf-'+day(Date.now())+'.avf';if(window.JournalAndroid)window.JournalAndroid.saveBackup(name,data);else{const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);tell('Sauvegarde chiffrée préparée.')} $('pass').value='';}
+  try{
+    if(blocked&&typeof snapshot!=='string')throw Error('Stockage inaccessible. Aucune copie disponible.');
+    const pass=password();
+    if(pass!==$('pass-again').value)throw Error('Les deux phrases ne correspondent pas. Vérifie la confirmation.');
+    clearPass();
+    const data=JSON.stringify(await protect(blocked?snapshot:journalPayload(records,calmDays),pass,blocked));
+    if(data.length>MAX_FILE)throw Error('Sauvegarde trop volumineuse.');
+    const name='journal-avf-'+(blocked?'secours-':'')+day(Date.now())+'.avf';
+    if(nativeStore)nativeStore.saveBackup(name,data);
+    else{
+      const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));
+      const a=document.createElement('a');a.href=url;a.download=name;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),2000);tell('Copie chiffrée préparée.');
+    }
+  }
   catch(e){tell(e.message)}finally{b.disabled=false}
 };
 window.backupResult=s=>tell(s);
@@ -879,14 +1059,14 @@ function cancelRestore(){
   $('restore-warning').replaceChildren();
 }
 $('cancel-restore').onclick=()=>{cancelRestore();$('restoreFile').value='';tell('Restauration annulée.')};
-$('restoreFile').onchange=cancelRestore;
+$('restoreFile').onchange=()=>{cancelRestore();closeRaw()};
 const collections=[
   ['records','Crises'],['doses','Prises'],['library','Favoris'],['visits','Consultations']
 ];
 function restoreState(data){
   return {records:data.records,doses:data.meds.doses,library:data.meds.library,visits:data.appointments};
 }
-const fieldNames={pin:'Position épinglée',favoriteId:'Identifiant du favori',start:'Début',end:'Fin',active:'En cours',approx:'Heure approximative',side:'Côté',pain:'Intensité',
+const fieldNames={startDay:'Date d’origine',startOffset:'Décalage début (min)',endOffset:'Décalage fin (min)',estimatedZone:'Fuseau estimé',pin:'Position épinglée',favoriteId:'Identifiant du favori',start:'Début',end:'Fin',active:'En cours',approx:'Heure approximative',side:'Côté',pain:'Intensité',
   symptoms:'Symptômes et notes',treatment:'Traitement',relief:'Soulagement',when:'Date',title:'Rendez-vous',
   questions:'Questions',observations:'Observations',name:'Nom',kind:'Type',amount:'Quantité',unit:'Unité',
   outcome:'Soulagement',delay:'Délai (min)',link:'Crise liée',at:'Prise',archived:'Archivé'};
@@ -898,7 +1078,7 @@ function displayField(key,value){
 }
 function conflictCard(label,old,item,index){
   const card=element('fieldset','','card conflict');
-  const title=old.name||old.title||dateText(old.start);
+  const title=old.name||old.title||attackDate(old);
   const at=old.at??old.when;
   card.append(element('legend',label+' · '+title+(at===undefined?'':' · '+dateText(at))));
   const diff=[...new Set([...Object.keys(old),...Object.keys(item)])].filter(k=>old[k]!==item[k]);
@@ -946,7 +1126,7 @@ function updateRestore(){
     rows.set(old.id,choice==='file'?item:old);
   }
   const attacks=[...merged.records.values()];
-  const days=new Set(attacks.map(r=>day(r.start)));
+  const days=new Set(attacks.filter(r=>r.startOffset!==undefined&&!r.estimatedZone).map(attackDay));
   const next={...calmDays,...calm};
   const removed=Object.keys(next).filter(d=>days.has(d));
   for(const d of removed)delete next[d];
@@ -961,7 +1141,7 @@ function updateRestore(){
     warning.append('Quelle crise garder en cours ? L’autre sera conservée sans durée.');
     const select=element('select','');
     select.add(new Option('Choisir une crise',''));
-    for(const r of active)select.add(new Option((current()?.id===r.id?'Téléphone':'Sauvegarde')+' · '+dateText(r.start),r.id));
+    for(const r of active)select.add(new Option((current()?.id===r.id?'Téléphone':'Sauvegarde')+' · '+attackDate(r),r.id));
     select.onchange=()=>{
       pending.active=select.value;
       $('apply-restore').disabled=!select.value;
@@ -988,16 +1168,25 @@ $('apply-restore').onclick=async()=>{
   }else updateRestore();
 };
 $('restore').onclick=async()=>{
-  cancelRestore();
+  cancelRestore();closeRaw();
   const epoch=restoreEpoch,b=$('restore');b.disabled=true;
   try{
     const f=$('restoreFile').files[0];
-    if(!f||f.size>7100000)throw Error('Choisis un fichier de sauvegarde valide.');
+    if(!f||f.size>MAX_FILE)throw Error('Choisis un fichier de sauvegarde valide.');
     const pass=password();
     let imported;
-    try{imported=parseJournal(await unprotect(JSON.parse(await f.text()),pass))}
+    try{
+      const payload=await unprotect(JSON.parse(await f.text()),pass);
+      if(epoch!==restoreEpoch)return;
+      if(typeof payload==='string'){
+        clearPass();$('raw-view').hidden=false;$('raw-content').value=payload;
+        $('raw-view').scrollIntoView({block:'start'});return;
+      }
+      imported=parseJournal(payload);
+    }
     catch{throw Error('Phrase de passe incorrecte ou sauvegarde invalide.')}
-    if(epoch===restoreEpoch){$('pass').value='';tell();previewRestore(imported)}
+    if(blocked)throw Error('Journal illisible. Restauration bloquée pour protéger l’original.');
+    if(epoch===restoreEpoch){clearPass();tell();previewRestore(imported)}
   }catch(e){if(epoch===restoreEpoch)tell(e.message)}finally{b.disabled=false}
 };
 
@@ -1169,7 +1358,7 @@ function prepareDoseEditor(r){
 }
 function addDraft(f){
   for(const card of $('related').children)card.open=false;
-  const start=new Date($('begin').value).getTime();
+  const start=editing&&$('begin').value===attackLocal(editing)?editing.start:new Date($('begin').value).getTime();
   const d=blankDose(f,validTime(start)?start:Date.now(),editing?.id||'');
   draftDoses.push(d);
   draftCard(d,true);
@@ -1291,7 +1480,7 @@ function renderMeds(){
     const linked=byId.get(d.link);
     row.append(element('strong',d.name),element('span',d.kind,'intensity'),
       element('span',doseText(d).slice(d.name.length+d.kind.length+6),'meta'));
-    if(linked)row.append(element('span','Crise du '+dateText(linked.start),'meta'));
+    if(linked)row.append(element('span','Crise du '+attackDate(linked),'meta'));
     $('dose-list').append(row);
   }
 }
@@ -1309,7 +1498,7 @@ function editDose(d=null,favorite=null,link=''){
   $('taken').value=local(d?.at??Date.now());
   $('linked').replaceChildren(new Option('Aucune association',''));
   for(const r of [...records].sort((a,b)=>b.start-a.start)){
-    $('linked').add(new Option((r.active?'En cours · ':'')+dateText(r.start),r.id));
+    $('linked').add(new Option((r.active?'En cours · ':'')+attackDate(r),r.id));
   }
   $('linked').value=d?.link??link;
   for(const k of ['amount','unit','outcome','delay'])$(k).value=d?.[k]??'';
@@ -1393,8 +1582,8 @@ function insights(list,from,to,span,attacked,calm){
   const previousStart=new Date(Date.parse(from)-span*86400000);
   if(previousStart.getUTCFullYear()>0){
     const start=previousStart.toISOString().slice(0,10);
-    const previous=records.filter(r=>day(r.start)>=start&&day(r.start)<from);
-    const days=new Set(previous.map(r=>day(r.start)));
+    const previous=records.filter(r=>attackDay(r)>=start&&attackDay(r)<from);
+    const days=new Set(previous.map(r=>attackDay(r)));
     for(const d of Object.keys(calmDays))if(d>=start&&d<from)days.add(d);
     const comparison=panel('Comparaison');
     const end=new Date(Date.parse(from)-86400000).toISOString().slice(0,10);
@@ -1427,12 +1616,12 @@ function insights(list,from,to,span,attacked,calm){
       for(let t=Date.parse(from);t<=Date.parse(to);t+=86400000)groups.set(group(new Date(t).toISOString().slice(0,10)),[]);
     }else box.append(element('p','Seuls les mois avec crises enregistrées sont affichés.','hint'));
     for(const r of list){
-      const k=group(day(r.start));
+      const k=group(attackDay(r));
       if(!groups.has(k))groups.set(k,[]);
       groups.get(k).push(r);
     }
     const coverage=new Map();
-    for(const d of [...attacked,...Object.keys(calmDays)]){
+    for(const d of new Set([...attacked,...Object.keys(calmDays)])){
       if(d<from||d>to)continue;
       const key=group(d);
       coverage.set(key,(coverage.get(key)||0)+1);
@@ -1467,7 +1656,7 @@ function insights(list,from,to,span,attacked,calm){
       case '0':
         for(const d of ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'])counts.set(d,0);
         const labels=[...counts.keys()];
-        list.forEach(r=>add(labels[(new Date(r.start).getDay()+6)%7]));break;
+        list.forEach(r=>add(labels[(wallTime(r.start,r.startOffset).getUTCDay()+6)%7]));break;
       case '1':list.forEach(r=>add(r.side||'Non renseigné'));break;
       case '2':
         for(const r of list)for(const s of symptomOptions)if(r.symptoms.split('\n').includes(s))add(s);
@@ -1508,7 +1697,7 @@ function insights(list,from,to,span,attacked,calm){
   const heat=panel('Année '+to.slice(0,4));
   heat.append(element('p','Chaque ligne commence le 1ᵉʳ du mois. Gris · inconnu, vert · aucune crise déclarée, orange · une, rouge · plusieurs.','hint'));
   const counts=new Map();
-  for(const r of records){const d=day(r.start);counts.set(d,(counts.get(d)||0)+1)}
+  for(const r of records){const d=attackDay(r);counts.set(d,(counts.get(d)||0)+1)}
   const today=day(Date.now());
   for(let m=1;m<=12;m++){
     const prefix=to.slice(0,4)+'-'+String(m).padStart(2,'0')+'-';
@@ -1521,7 +1710,7 @@ function insights(list,from,to,span,attacked,calm){
       if(!validDay(d))break;
       const n=counts.get(d)||0;
       total+=n;
-      if(calmDays[d])quiet++;else if(!n&&d<=today)unknown++;
+      if(!n&&calmDays[d])quiet++;else if(!n&&d<=today)unknown++;
       const cell=element('i','',n>1?'many':n?'one':d>today?'future':calmDays[d]?'quiet':'');
       cell.title=d+' · '+(n?n+' crise(s)':d>today?'à venir':calmDays[d]?'aucune crise déclarée':'non renseigné');
       row.append(cell);
