@@ -4,6 +4,7 @@ Journal personnel hors ligne pour noter des crises d’algie vasculaire de la fa
 
 **Version de référence [v0.7.0](https://github.com/mustben/Journal-AVF/tree/v0.7.0)** sur `main`. La version précédente reste disponible au tag `v0.6.0`.
 
+- [Feuille de route — priorités, tâches restantes et nouvelles idées](ROADMAP.md)
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)

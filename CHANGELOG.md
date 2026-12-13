@@ -1,5 +1,9 @@
 # Journal des versions
 
+## Après la v0.7.0
+
+- Ajout de la [feuille de route](ROADMAP.md) et d’un lien depuis le README. Documentation uniquement, sans changement de l’APK.
+
 ## [0.7.0] — 13 décembre 2026
 
 - Version testée et validée par l’utilisateur.
