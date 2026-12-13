@@ -2,22 +2,25 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence [v0.6.0](https://github.com/mustben/Journal-AVF/tree/v0.6.0)** sur `main`. La version précédente reste disponible au tag `v0.5.0`.
+**Version de test 0.7.0** sur `codex/v0.7.0`. La version publiée reste [v0.6.0](https://github.com/mustben/Journal-AVF/tree/v0.6.0).
 
 - [Historique des versions](CHANGELOG.md)
 - [Reprendre le projet avec une autre IA](AGENTS.md)
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Essayer la version 0.6.0
+## Essayer la version 0.7.0
 
-Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.6.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.7.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
 
 - **Analyse → Consultations** permet d’ajouter un rendez-vous passé ou futur, de préparer des questions puis de consigner des observations. Déplier la fiche pour la modifier ou la supprimer.
 - **Analyse → PDF** conserve les préférences de présentation (graphiques, calendrier et mise en page). Choisir les données sensibles à chaque export. Les prises sont incluses par date de prise, les textes de traitement et de soulagement par date de début de crise. Les symptômes et notes des crises et l’annexe ont leurs propres cases. Pour le carnet, sélectionner les rendez-vous indépendamment de la période puis les rubriques souhaitées. Vérifier l’aperçu avant d’imprimer. Pour une période de plus de 3 660 jours, désactiver le calendrier ou fractionner le rapport.
 - **Réglages → Examiner la sauvegarde** indique les ajouts, les éléments identiques et les conflits. Choisir la version du téléphone ou du fichier pour chaque conflit. Si deux crises restent ouvertes, choisir celle à conserver en cours. L’autre garde une durée inconnue. Les crises ont priorité sur les jours calmes. Seule la confirmation finale écrit le journal.
 
-- **Suivi** affiche le temps écoulé à partir du début de la crise, même après réouverture. « Noter une prise » présélectionne la crise en cours. Les favoris remplissent le nom et le type uniquement.
+- **Suivi** affiche le temps écoulé même après réouverture. Pendant une crise, toucher un tag enregistre immédiatement une prise à l’heure actuelle. Une nouvelle saisie du même traitement dans la minute demande confirmation pour éviter les doubles appuis. Ce délai sert uniquement à la saisie. « Annuler » retire la dernière prise pendant 15 secondes sur cet écran. Toucher une ligne pour modifier la prise. « Autre prise ou détails » permet d’utiliser le formulaire complet.
+- **Fiche de crise → Traitements utilisés** reprend les mêmes favoris. Chaque appui ajoute une prise à la fiche, même pour un traitement déjà sélectionné. Vérifier l’heure proposée à partir du début de la crise et la corriger si nécessaire. Déplier les prises pour modifier les détails, ajouter un autre traitement ou retirer une prise. Les modifications sont enregistrées avec la fiche. Les anciennes notes libres sont conservées.
+- **Prises → Gérer mes favoris** permet d’épingler les traitements et de les déplacer avec les flèches dans leur groupe. Les traitements de crise précèdent ceux de fond. Dans chaque groupe, les favoris épinglés passent en premier, puis les autres par fréquence de saisie. L’ordre ne change pas pendant la saisie rapide. Aucune quantité n’est reprise automatiquement.
+- **Analyse → Statistiques → Crises et prises → Prises par traitement** distingue le nombre de prises, les jours avec prise, les prises liées et les crises distinctes. Les comptes suivent les dates de prise et les noms enregistrés. La vue ne cumule pas les quantités et ne compte pas les mentions dans les notes libres.
 - **Calendrier** permet de combiner une date, un côté, une intensité minimale et une recherche dans les notes, symptômes et noms de traitements associés. « Effacer les filtres » rétablit toutes les fiches.
 - **Prises** permet de noter une ou plusieurs prises par crise ou une prise indépendante. Seuls le nom, le type et l’heure sont nécessaires. Le délai et le soulagement sont déclaratifs. Toucher une prise pour la modifier. Gérer les favoris dans la section dépliable. Renommer ou archiver un favori conserve l’historique. Supprimer une crise détache les prises associées. Après une suppression, « Annuler » reste disponible 15 secondes sur le même écran.
 - **Analyse → Statistiques** compare la période sélectionnée à la période immédiatement précédente de même longueur. Utiliser les menus pour changer les graphiques. Les prises sont comptées par date de prise. La carte annuelle couvre toute l’année de la date de fin. Ces données ne mesurent pas l’efficacité des traitements.
@@ -42,7 +45,7 @@ Le PDF A4 affiche la médiane des durées et la moyenne des intensités à parti
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.6.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.7.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 

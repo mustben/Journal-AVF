@@ -124,10 +124,37 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   #book:not([hidden]),#choices:not([hidden]),#restore-panel:not([hidden]),.visit-entry[open]{animation:appear .16s ease-out}
   @keyframes appear{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
+@media screen{
+  #live-treatments{border-top:1px solid var(--line);margin-top:16px;text-align:left;padding-top:12px}
+  #live-treatments h3{margin:0 0 10px;font-size:16px}
+  .tag-set{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .tag-set button,#favorites button{font-size:15px;min-height:46px;padding:9px 13px;border-radius:22px;max-width:100%;margin:0;overflow-wrap:anywhere}
+  .tag-set button.picked{color:var(--mint);background:var(--accent-bg);border-color:var(--mint)}
+  .tag-set button span{font-size:12px;font-weight:600}
+  .tag-group{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:12px}
+  #live-doses .row{grid-template-columns:1fr auto}
+  #live-doses .row strong,.dose-card summary,.fav-row strong{overflow-wrap:anywhere}
+  #entry-doses{border-block:1px solid var(--line);padding-bottom:10px}
+  #entry-doses legend{font-size:18px;color:var(--ink);font-weight:bold;padding-right:10px}
+  .dose-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--base);margin:10px 0}
+  .dose-card summary{cursor:pointer;color:var(--mint);font-weight:650;font-size:15px}
+  #related .dose-card input,#related .dose-card select{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
+  .dose-card .pair label{min-width:0}
+  .fav-row button{margin:0;min-height:44px;font-size:14px;padding:8px 10px}
+  .fav-row button:disabled{opacity:.42}
+  .large .tag-set button{font-size:18px}
+  .dose-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
+  .dose-totals span{background:var(--base);border-radius:12px;padding:10px;min-width:0;font-size:13px;color:var(--muted)}
+  .dose-totals strong{color:var(--mint);display:block;font-size:21px}
+}
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
 <section id="home">
-  <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><button id="quick-dose" class="full" hidden>＋ Noter une prise</button><button class="full" id="past">Noter une crise passée</button></div>
+  <div class="hero"><div class="eyebrow" id="last-label">Dernière crise</div><h1 id="last-attack">Aucune crise enregistrée</h1><p id="quick">Un appui suffit pour retenir l’heure.</p><button class="primary big full" id="start">＋ Crise en cours</button><div id="live-treatments" hidden>
+      <h3>Noter une prise maintenant</h3>
+      <div id="live-tags"></div>
+      <div id="live-doses"></div>
+    </div><button id="quick-dose"  class="full" hidden>＋ Noter une prise</button><button class="full" id="past">Noter une crise passée</button></div>
   <section class="week" aria-labelledby="week-title"><h2 id="week-title">Les 7 derniers jours</h2><div class="stats">
     <div><strong id="week-count">0</strong><span>Crises notées</span></div><div><strong id="week-pain">—</strong><span>Intensité moy.</span></div><div><strong id="week-duration">—</strong><span>Durée moy.</span></div>
   </div><div class="trend"><h3>Crises par jour</h3><ol class="bars" id="week-bars" aria-label="Crises par jour sur sept jours"></ol></div></section>
@@ -150,7 +177,14 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     <fieldset class="options"><legend>Côté de la douleur</legend><div class="chips" id="side-choices"></div><input id="side" type="hidden"></fieldset>
     <fieldset class="options"><legend>Intensité (0 à 10)</legend><div class="chips" id="pain-choices"></div><input id="pain" type="hidden"><p class="hint" id="pain-hint">Non renseignée</p></fieldset>
     <fieldset class="options"><legend>Symptômes associés</legend><div class="chips" id="symptom-choices"></div><label>Note libre<textarea id="symptoms" maxlength="1000" rows="2"></textarea></label></fieldset>
-    <div id="related" class="hint"></div><details><summary>Traitement et soulagement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
+    <fieldset class="options" id="entry-doses">
+      <legend>Traitements utilisés</legend>
+      <p class="hint">Un appui ajoute une prise. Vérifie son heure avant d’enregistrer la fiche.</p>
+      <div id="entry-tags"></div>
+      <button id="other-dose" class="full" type="button">＋ Autre traitement</button>
+      <div id="related"></div>
+    </fieldset>
+    <details><summary>Notes libres sur le traitement</summary><label>Traitement et heure de prise<textarea id="treatment" maxlength="1000" rows="2"></textarea></label><label>Soulagement observé et délai<textarea id="relief" maxlength="1000" rows="2"></textarea></label></details>
     <button class="primary full" id="save">Enregistrer</button><button type="button" id="remove">Supprimer cette fiche</button></form></section>
 <section id="report" hidden><button class="topback" data-home>← Journal</button><h1>Analyse</h1>
   <div id="tabs" aria-label="Rubriques de l’analyse">
@@ -223,6 +257,7 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     </form>
   </div>
   <details class="card"><summary>Gérer mes favoris</summary>
+    <p class="hint">Épingle tes favoris puis déplace-les dans le groupe Crise ou Fond. Les autres sont classés par fréquence de saisie.</p>
     <form id="library-form"><label>Nom<input id="fav-name" maxlength="80" required></label>
     <label>Type<select id="fav-kind"><option>Crise</option><option>Fond</option></select></label>
     <button class="full" id="save-fav">Ajouter un favori</button></form>
@@ -333,13 +368,15 @@ function validateTreatments(data){
       ids.add(id);
       if(!dose){
         if(typeof row.archived!=='boolean')throw Error('Favori invalide');
-        return {id,name,kind,archived:row.archived};
+        if(row.pin!==undefined&&(!Number.isSafeInteger(row.pin)||row.pin<1||row.pin>20000))throw Error('Ordre invalide');
+        return {id,name,kind,archived:row.archived,...(row.pin?{pin:row.pin}:{})};
       }
       const {at,amount,unit,outcome,delay,link}=row;
       if(!validTime(at)||![amount,unit].every(v=>typeof v==='string'&&v.length<=30)||
          !outcomes.includes(outcome)||typeof delay!=='string'||!/^\d{0,6}$/.test(delay)||
          typeof link!=='string'||!/^[a-zA-Z0-9-]{0,80}$/.test(link))throw Error('Prise invalide');
-      return {id,name,kind,at,amount,unit,outcome,delay,link};
+      if(row.favoriteId!==undefined&&(typeof row.favoriteId!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(row.favoriteId)))throw Error('Référence invalide');
+      return {id,name,kind,at,amount,unit,outcome,delay,link,...(row.favoriteId?{favoriteId:row.favoriteId}:{})};
     });
   }
   return {library:items(data.library,false),doses:items(data.doses,true)};
@@ -470,6 +507,7 @@ $('all').onclick=()=>{filterDay='';historyList()};
 function home(){
   show('home');const active=current();$('start').textContent=active?'Terminer la crise':'＋ Crise en cours';
   $('quick-dose').hidden=!active;
+  renderLive(active);
   $('quick').textContent=active?(active.approx?'Début approximatif · ':'Début · ')+dateText(active.start)+'.':'Un appui suffit pour retenir l’heure.';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
   dashboard(sorted,active);tick();
@@ -537,7 +575,7 @@ function openEdit(r){
   const lines=(r?.symptoms??'').split('\n');
   for(const b of $('symptom-choices').children)b.setAttribute('aria-pressed',String(lines.includes(b.dataset.symptom)));
   $('symptoms').value=lines.filter(line=>!symptomOptions.includes(line)).join('\n');
-  $('related').textContent=r?treatments.doses.filter(d=>d.link===r.id).map(doseText).join(' · '):'';
+  prepareDoseEditor(r);
   $('unknown-wrap').hidden=!r?.active;
   $('end').disabled=false;
   $('remove').hidden=!r;
@@ -582,7 +620,9 @@ $('entry').onsubmit=async e=>{
   if(symptomText.length>1000){tell('Raccourcis la note : symptômes et note sont limités à 1 000 caractères.');$('symptoms').focus();return;}
   const r={...(editing??create(start,false)),start,end,active:!!editing?.active&&end===null&&!$('unknown-end').checked,approx:$('approx').checked,
     side:$('side').value,pain:$('pain').value,symptoms:symptomText,treatment:$('treatment').value.trim(),relief:$('relief').value.trim()};
-  if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r])){home();tell('Fiche enregistrée sur cet appareil.');}
+  const doses=collectDoses(r.id);
+  if(!doses)return;
+  if(await commit(editing?records.map(x=>x.id===editing.id?r:x):[...records,r],calmDays,{...treatments,doses})){home();tell('Fiche enregistrée sur cet appareil.');}
 };
 $('remove').onclick=async()=>{
   const before={records,calmDays,treatments};
@@ -846,12 +886,12 @@ const collections=[
 function restoreState(data){
   return {records:data.records,doses:data.meds.doses,library:data.meds.library,visits:data.appointments};
 }
-const fieldNames={start:'Début',end:'Fin',active:'En cours',approx:'Heure approximative',side:'Côté',pain:'Intensité',
+const fieldNames={pin:'Position épinglée',favoriteId:'Identifiant du favori',start:'Début',end:'Fin',active:'En cours',approx:'Heure approximative',side:'Côté',pain:'Intensité',
   symptoms:'Symptômes et notes',treatment:'Traitement',relief:'Soulagement',when:'Date',title:'Rendez-vous',
   questions:'Questions',observations:'Observations',name:'Nom',kind:'Type',amount:'Quantité',unit:'Unité',
   outcome:'Soulagement',delay:'Délai (min)',link:'Crise liée',at:'Prise',archived:'Archivé'};
 function displayField(key,value){
-  if(value===null||value==='')return '—';
+  if(value==null||value==='')return '—';
   if(typeof value==='boolean')return value?'Oui':'Non';
   if(['start','end','when','at'].includes(key))return new Date(value).toLocaleString('fr-FR')+' · '+String(value%1000).padStart(3,'0')+' ms';
   return String(value);
@@ -861,7 +901,7 @@ function conflictCard(label,old,item,index){
   const title=old.name||old.title||dateText(old.start);
   const at=old.at??old.when;
   card.append(element('legend',label+' · '+title+(at===undefined?'':' · '+dateText(at))));
-  const diff=Object.keys(old).filter(k=>old[k]!==item[k]);
+  const diff=[...new Set([...Object.keys(old),...Object.keys(item)])].filter(k=>old[k]!==item[k]);
   for(const [key,text,row] of [['local','Téléphone',old],['file','Sauvegarde',item]]){
     const option=element('label','','check'),input=document.createElement('input');
     input.type='radio';input.name='conflict-'+index;input.value=key;
@@ -1011,6 +1051,206 @@ const doseText=d=>[d.name,d.kind,dateText(d.at),[d.amount,d.unit].filter(Boolean
   d.outcome&&'Soulagement : '+d.outcome,d.delay&&'Délai : '+d.delay+' min'].filter(Boolean).join(' · ');
 let editingDose=null,editingFavorite=null;
 const newId=()=>create(Date.now(),false).id;
+// A dose keeps its original label. Older entries can still match by type and name.
+const drugKey=d=>d.kind+'|'+fold(d.name.trim());
+const sameName=(a,b)=>drugKey(a)===drugKey(b);
+function orderedLibrary(){
+  const counts=new Map();
+  for(const d of treatments.doses){
+    const key=d.favoriteId||drugKey(d);
+    counts.set(key,(counts.get(key)||0)+1);
+  }
+  const uses=f=>(counts.get(f.id)||0)+(counts.get(drugKey(f))||0);
+  return [...treatments.library].sort((a,b)=>Number(a.archived)-Number(b.archived)||
+    kinds.indexOf(a.kind)-kinds.indexOf(b.kind)||(a.pin||Infinity)-(b.pin||Infinity)||
+    uses(b)-uses(a)||a.name.localeCompare(b.name,'fr'));
+}
+function addPinControls(row,item,pins){
+  const index=pins.indexOf(item.id);
+  async function reorder(direction){
+    pins=[...pins];
+    if(index>=0)pins.splice(index,1);
+    if(direction)pins.splice(index+direction,0,item.id);
+    else if(index<0)pins.push(item.id);
+    const order=new Map(pins.map((id,i)=>[id,i+1]));
+    const library=treatments.library.map(f=>f.kind===item.kind?{...f,pin:order.get(f.id)}:f);
+    if(await commit(records,calmDays,{...treatments,library}))renderMeds();
+  }
+  row.append(action(item.pin?'Détacher':'Épingler',()=>reorder(0)));
+  if(item.pin)for(const step of [-1,1]){
+    const b=action(step<0?'↑':'↓',()=>reorder(step));
+    b.setAttribute('aria-label',(step<0?'Monter ':'Descendre ')+item.name);
+    b.disabled=index+step<0||index+step>=pins.length;
+    row.append(b);
+  }
+}
+function drawTags(target,doses,add,favorites=orderedLibrary().filter(f=>!f.archived)){
+  target.replaceChildren();
+  if(!favorites.length){
+    target.append(element('p','Ajoute un favori dans Prises pour le retrouver ici.','hint'));
+    return;
+  }
+  const counts=new Map();
+  for(const d of doses){
+    const key=d.favoriteId||drugKey(d);
+    counts.set(key,(counts.get(key)||0)+1);
+  }
+  for(const kind of kinds){
+    const items=favorites.filter(f=>f.kind===kind);
+    if(!items.length)continue;
+    const group=element('div','','tag-set');
+    target.append(element('span',kind==='Crise'?'Crise':'Traitement de fond','tag-group'),group);
+    for(const f of items){
+      const n=(counts.get(f.id)||0)+(counts.get(drugKey(f))||0);
+      const button=action((f.pin?'★ ':'')+f.name,()=>add(f));
+      button.dataset.favorite=f.id;
+      button.setAttribute('aria-label','Ajouter une prise de '+f.name+' · '+kind+' · '+n+' déjà notée(s)');
+      if(n){
+        button.className='picked';
+        button.append(element('span',' ✓ ×'+n));
+      }
+      group.append(button);
+    }
+  }
+}
+function blankDose(f,at,link){
+  return {id:newId(),name:f?.name||'',kind:f?.kind||'Crise',at,link,amount:'',unit:'',delay:'',outcome:'',
+    ...(f?{favoriteId:f.id}:{})};
+}
+let writingDose=false,liveFavorites=[];
+function doseDetail(d){
+  return [[d.amount,d.unit].filter(Boolean).join(' '),d.outcome,d.delay&&d.delay+' min'].filter(Boolean).join(' · ');
+}
+function renderLive(active,keepOrder=false){
+  $('live-treatments').hidden=!active;
+  $('live-tags').replaceChildren();$('live-doses').replaceChildren();
+  if(!active)return;
+  $('quick-dose').textContent=treatments.library.some(f=>!f.archived)?'＋ Autre prise ou détails':'＋ Noter une prise';
+  const doses=treatments.doses.filter(d=>d.link===active.id).sort((a,b)=>b.at-a.at);
+  // Keep the tap targets stable until the next visit to the home screen.
+  if(!keepOrder)liveFavorites=orderedLibrary().filter(f=>!f.archived);
+  drawTags($('live-tags'),doses,f=>quickAdd(active.id,f),liveFavorites);
+  for(const d of doses){
+    const row=action('',()=>{$('therapy').click();editDose(d)});
+    row.className='row';
+    row.append(element('strong',d.name),element('span',day(d.at)===day(Date.now())?timeText(d.at):dateText(d.at),'intensity'),
+      element('span',[doseDetail(d),'Modifier ›'].filter(Boolean).join(' · '),'meta'));
+    $('live-doses').append(row);
+  }
+}
+async function quickAdd(link,f){
+  if(writingDose||current()?.id!==link)return;
+  const now=Date.now();
+  if(treatments.doses.some(d=>d.link===link&&(d.favoriteId===f.id||sameName(d,f))&&Math.abs(now-d.at)<60000)&&
+     !confirm('Une prise de ce traitement vient d’être notée. Enregistrer une prise supplémentaire ?'))return;
+  const dose=blankDose(f,now,link);
+  writingDose=true;
+  try{
+    if(!await commit(records,calmDays,{...treatments,doses:[...treatments.doses,dose]}))return;
+    renderLive(current(),true);
+    tell(f.name+' · prise notée à '+timeText(now),async()=>{
+      if(await commit(records,calmDays,{...treatments,doses:treatments.doses.filter(d=>d.id!==dose.id)})){
+        renderLive(current(),true);tell('Prise annulée.');
+      }
+    });
+  }finally{writingDose=false}
+}
+
+// The entire form commits once. A cancelled edit never mutates the journal.
+let draftDoses=[];
+function refreshDraftTags(){
+  drawTags($('entry-tags'),draftDoses,f=>addDraft(f));
+}
+function prepareDoseEditor(r){
+  draftDoses=r?treatments.doses.filter(d=>d.link===r.id).map(d=>({...d})):[];
+  $('related').replaceChildren();
+  for(const d of draftDoses)draftCard(d,false);
+  refreshDraftTags();
+}
+function addDraft(f){
+  for(const card of $('related').children)card.open=false;
+  const start=new Date($('begin').value).getTime();
+  const d=blankDose(f,validTime(start)?start:Date.now(),editing?.id||'');
+  draftDoses.push(d);
+  draftCard(d,true);
+  refreshDraftTags();
+}
+$('other-dose').onclick=()=>addDraft(null);
+function draftCard(d,open){
+  const card=element('details','','dose-card');
+  const summary=element('summary','');
+  card.open=open;
+  card.append(summary);
+  function caption(){
+    summary.textContent=[d.name||'Autre traitement',validTime(d.at)?dateText(d.at):'Heure à préciser',doseDetail(d)].filter(Boolean).join(' · ');
+  }
+  function field(key,title,options,parent=card){
+    const label=element('label',title);
+    const input=document.createElement(options?'select':'input');
+    input.dataset.key=key;
+    if(options)for(const value of options)input.add(new Option(value||'Non renseigné',value));
+    if(key==='at')input.type='datetime-local';
+    if(key==='delay'){input.inputMode='numeric';input.pattern='[0-9]{0,6}'}
+    if(key==='amount')input.inputMode='decimal';
+    if(!options&&key!=='at')input.maxLength=key==='name'?80:key==='delay'?6:30;
+    input.required=key==='name'||key==='at';
+    input.value=key==='at'?(validTime(d.at)?local(d.at):''):d[key];
+    input.oninvalid=()=>{card.open=true};
+    input.oninput=()=>{
+      d[key]=key==='at'?new Date(input.value).getTime():input.value;
+      if(key==='name'||key==='kind'){
+        delete d.favoriteId;
+        const match=treatments.library.find(f=>!f.archived&&sameName(f,d));
+        if(match)d.favoriteId=match.id;
+        refreshDraftTags();
+      }
+      caption();
+    };
+    label.append(input);parent.append(label);
+  }
+  caption();
+  field('at','Date et heure de prise');
+  if(open)card.append(element('p','Heure proposée d’après le début de la crise. À vérifier.','hint'));
+  field('name','Traitement');
+  field('kind','Type',kinds);
+  const pair=element('div','','pair');
+  field('amount','Quantité',null,pair);field('unit','Unité',null,pair);card.append(pair);
+  field('outcome','Soulagement ressenti',outcomes);
+  field('delay','Délai observé (minutes)');
+  card.append(action('Retirer cette prise',()=>{
+    draftDoses=draftDoses.filter(x=>x!==d);
+    card.remove();refreshDraftTags();
+    tell('Prise retirée de la fiche.',()=>{
+      draftDoses.push(d);draftCard(d,false);refreshDraftTags();tell();
+    });
+  }));
+  $('related').append(card);
+  if(open){
+    if(!d.name)card.querySelector('[data-key=name]').focus();
+    else card.scrollIntoView({block:'nearest'});
+  }
+}
+function collectDoses(link){
+  const result=treatments.doses.filter(d=>d.link!==link);
+  const added=new Set();
+  const original=new Map(treatments.doses.map(x=>[x.id,x]));
+  for(const [i,d] of draftDoses.entries()){
+    if(!d.name.trim()||!validTime(d.at)||(d.at>Date.now()&&d.at!==original.get(d.id)?.at)){
+      const card=$('related').children[i];
+      card.open=true;
+      card.querySelector(d.name.trim()?'[data-key=at]':'[data-key=name]').focus();
+      tell('Vérifie le nom et l’heure de la prise. La date ne peut pas être future.');
+      return null;
+    }
+    const key=drugKey(d)+'|'+Math.floor(d.at/60000);
+    const old=original.get(d.id);
+    if(added.has(key)&&(!old||old.at!==d.at||!sameName(old,d))&&
+      !confirm('Deux prises du même traitement ont la même heure. Enregistrer les deux ?'))return null;
+    added.add(key);
+    result.push({...d,name:d.name.trim(),amount:d.amount.trim(),unit:d.unit.trim(),link});
+  }
+  return result;
+}
 function renderMeds(){
   $('dose-form').hidden=true;
   $('library-form').closest('details').hidden=false;
@@ -1021,13 +1261,15 @@ function renderMeds(){
   editingFavorite=null;
   $('save-fav').textContent='Ajouter un favori';
   for(const id of ['favorites','library','dose-list'])$(id).replaceChildren();
-  for(const item of treatments.library){
-    if(!item.archived)$('favorites').append(action('★ '+item.name+' · '+item.kind,()=>{
+  const ordered=orderedLibrary();
+  const pins=new Map(kinds.map(kind=>[kind,ordered.filter(f=>!f.archived&&f.kind===kind&&f.pin).map(f=>f.id)]));
+  for(const item of ordered){
+    if(!item.archived)$('favorites').append(action((item.pin?'★ ':'')+item.name+' · '+item.kind,()=>{
       if($('dose-form').hidden)editDose(null,item);
       else{$('drug').value=item.name;$('kind').value=item.kind;}
     }));
     const row=element('div','','fav-row');
-    row.append(element('strong',item.name+' · '+item.kind),action('Modifier',()=>{
+    row.append(element('strong',(item.pin?'★ ':'')+item.name+' · '+item.kind+(item.archived?' · Archivé':'')),action('Modifier',()=>{
       editingFavorite=item.id;
       $('fav-name').value=item.name;
       $('fav-kind').value=item.kind;
@@ -1037,6 +1279,8 @@ function renderMeds(){
       const library=treatments.library.map(x=>x.id===item.id?{...x,archived:!x.archived}:x);
       if(await commit(records,calmDays,{...treatments,library}))renderMeds();
     }));
+    row.lastChild.dataset.archive=item.id;
+    if(!item.archived)addPinControls(row,item,pins.get(item.kind));
     $('library').append(row);
   }
   if(!treatments.doses.length)$('dose-list').append(element('p','Aucune prise enregistrée.','hint'));
@@ -1098,6 +1342,9 @@ $('dose-form').onsubmit=async e=>{
     if(i<0)library.push({id:newId(),name,kind,archived:false});
     else library[i]={...library[i],archived:false};
   }
+  const ref=editingDose?.name===name&&editingDose.kind===kind?editingDose.favoriteId:null;
+  const favoriteId=ref||library.find(f=>!f.archived&&sameName(f,dose))?.id;
+  if(favoriteId)dose.favoriteId=favoriteId;
   if(await commit(records,calmDays,{library,doses})){
     renderMeds();
     if(current()?.id===dose.link)home();
@@ -1110,7 +1357,9 @@ $('library-form').onsubmit=async e=>{
   if(!name){$('fav-name').focus();return}
   const library=treatments.library.filter(f=>f.id!==editingFavorite);
   if(library.some(f=>fold(f.name)===fold(name)&&f.kind===kind)){tell('Ce favori existe déjà, éventuellement dans les archives.');return}
-  library.push({id:editingFavorite||newId(),name,kind,archived:false});
+  const previous=treatments.library.find(f=>f.id===editingFavorite);
+  library.push({id:editingFavorite||newId(),name,kind,archived:previous?.archived??false,
+    ...(previous?.pin&&previous.kind===kind?{pin:previous.pin}:{})});
   if(await commit(records,calmDays,{...treatments,library}))renderMeds();
 };
 
@@ -1203,7 +1452,7 @@ function insights(list,from,to,span,attacked,calm){
     };
     select.onchange();
   }
-  const breakdown=panel('Répartition des crises');
+  const breakdown=panel('Crises et prises');
   const choices=element('select','');
   choices.setAttribute('aria-label','Répartition');
   const graph=element('div','');
@@ -1223,10 +1472,34 @@ function insights(list,from,to,span,attacked,calm){
       case '2':
         for(const r of list)for(const s of symptomOptions)if(r.symptoms.split('\n').includes(s))add(s);
         break;
-      case '3':
-        graph.append(element('p','Par date de prise, avec ou sans crise associée.','hint'));
-        for(const d of treatments.doses)if(day(d.at)>=from&&day(d.at)<=to)add(d.name+' · '+d.kind);
-        break;
+      case '3': {
+        const doses=treatments.doses.filter(d=>day(d.at)>=from&&day(d.at)<=to);
+        const days=new Set(doses.map(d=>day(d.at)));
+        const ids=new Set(records.map(r=>r.id));
+        const linked=doses.filter(d=>ids.has(d.link));
+        const summary=element('div','','dose-totals');
+        for(const [label,n] of [['Prises',doses.length],['Jours avec prise',days.size],
+          ['Prises liées',linked.length],['Crises distinctes',new Set(linked.map(d=>d.link)).size]]){
+          const box=element('span',label);
+          box.prepend(element('strong',n));summary.append(box);
+        }
+        graph.append(summary,element('p','Par date de prise, avec ou sans crise associée. Les quantités et les notes libres ne sont pas comptées.','hint'));
+        for(const kind of kinds){
+          const group=doses.filter(d=>d.kind===kind);
+          if(!group.length)continue;
+          graph.append(element('h3',(kind==='Crise'?'Crise':'Fond')+' · '+group.length));
+          const byName=new Map();
+          for(const d of group){
+            const key=drugKey(d);
+            if(!byName.has(key))byName.set(key,{name:d.name,n:0,days:new Set()});
+            const entry=byName.get(key);
+            entry.n++;entry.days.add(day(d.at));
+          }
+          bars(graph,[...byName.values()].sort((a,b)=>b.n-a.n).map(v=>[v.name,v.n,'',v.days.size+' j avec prise']));
+        }
+        if(!doses.length)graph.append(element('p','Aucune prise structurée sur cette période.'));
+        return;
+      }
     }
     if(!counts.size)graph.append(element('p','Aucune donnée renseignée sur cette période.'));
     bars(graph,[...counts].map(([label,n])=>[label,n]));

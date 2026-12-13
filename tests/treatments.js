@@ -19,7 +19,7 @@ async function verifyTreatments(){
   await $('dose-form').onsubmit(event);
   check(treatments.doses.length===2&&current(),'two doses');
   $('therapy').click();
-  await $('library').querySelector('button:last-child').onclick();
+  await $('library').querySelector('[data-archive]').onclick();
   check(!$('favorites').children.length&&treatments.library[0].archived,'archive');
   fits();
   const confirmBefore=window.confirm;

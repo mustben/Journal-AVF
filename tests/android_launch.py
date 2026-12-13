@@ -32,6 +32,7 @@ def main():
     p.add_argument('--v4', action='store_true', help='Run calendar, reporting and open entry tests on disposable data.')
     p.add_argument('--v5', action='store_true', help='Verify treatments, reporting and persistence.')
     p.add_argument('--v6', action='store_true', help='Check appointments, privacy and merge decisions.')
+    p.add_argument('--v7', action='store_true', help='Exercise treatment tags with a 0.6.0 or newer source.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -72,6 +73,8 @@ def main():
     def start(ws):
         assert evaluate(ws,'isSecureContext && Boolean(crypto.subtle)')
         assert evaluate(ws,"(async()=>{await document.getElementById('start').onclick();return "+READY+";})()") == 'Terminer la crise'
+        if args.v7:
+            assert evaluate(ws, "commit(records,calmDays,{library:['Bravo','Alpha','Fond'].map((name,i)=>({name,id:'fav'+i,kind:i===2?'Fond':'Crise',archived:false})),doses:[]})")
     if args.upgrade_from and f'package:{pkg}' in adb('shell', 'pm', 'list', 'packages', pkg).splitlines():
         print(adb('uninstall', pkg).strip())
     print(adb('install', '-r', str(args.upgrade_from or args.apk)).strip())
@@ -84,10 +87,24 @@ def main():
     if args.upgrade_from:
         def verify_upgrade(ws):
             assert evaluate(ws,"document.getElementById('week-count').textContent") == '1'
-            assert evaluate(ws,"JSON.parse(JournalAndroid.readJournal()).length") == 1
+            if args.v7:
+                assert evaluate(ws,"treatments.library.length===3 && records.length===1")
+            else:
+                assert evaluate(ws,"JSON.parse(JournalAndroid.readJournal()).length") == 1
         print(adb('install', '-r', str(args.apk)).strip())
         launch('Terminer la crise', verify_upgrade)
         print('Existing entry preserved by in-place update and shown in the new dashboard', flush=True)
+    if args.v7:
+        def verify_tags(ws):
+            script = Path(__file__).with_name('tags.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyTags()')
+        launch('Terminer la crise', verify_tags)
+        adb('shell', 'am', 'force-stop', pkg)
+        def tags_reload(ws):
+            assert evaluate(ws, "treatments.doses.length===2 && orderedLibrary()[0].pin===1 && !!document.querySelector('#live-tags .picked')")
+            assert evaluate(ws, "commit(records,calmDays,{library:[],doses:[]})")
+        launch('Terminer la crise', tags_reload)
+        print('Treatment tags, drafts, repeated doses, undo, ranking and persistence verified', flush=True)
     if args.v4:
         def verify_v4(ws):
             script = Path(__file__).with_name('calendar.js').read_text(encoding='utf-8')
