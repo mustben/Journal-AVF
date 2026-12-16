@@ -159,7 +159,7 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
       <h3>Noter une prise maintenant</h3>
       <div id="live-tags"></div>
       <div id="live-doses"></div>
-    </div><button id="quick-dose"  class="full" hidden>＋ Noter une prise</button><button class="full" id="past">Noter une crise passée</button></div>
+    </div><button id="quick-dose"  class="full" hidden>＋ Noter une prise</button><button class="full" id="past">Noter une crise passée</button><p class="hint" id="capacity" hidden></p></div>
   <section class="week" aria-labelledby="week-title"><h2 id="week-title">Les 7 derniers jours</h2><div class="stats">
     <div><strong id="week-count">0</strong><span>Crises notées</span></div><div><strong id="week-pain">—</strong><span>Intensité moy.</span></div><div><strong id="week-duration">—</strong><span>Durée moy.</span></div>
   </div><div class="trend"><h3>Crises par jour</h3><ol class="bars" id="week-bars" aria-label="Crises par jour sur sept jours"></ol></div></section>
@@ -175,7 +175,7 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   <h2 id="history-title">Historique</h2><button id="all" hidden>Tout afficher</button><label>Rechercher dans les fiches<input type="search" id="query" placeholder="Symptôme, traitement, note…"></label>
   <div class="pair"><label>Côté<select id="side-filter"><option value="">Tous</option><option>Gauche</option><option>Droite</option><option>Des deux côtés</option></select></label>
   <label>Intensité minimale<select id="min-pain"><option value="">Toutes</option></select></label></div>
-  <button id="reset-filter" class="full">Effacer les filtres</button><div id="history"></div>
+  <button id="reset-filter" class="full">Effacer les filtres</button><div id="history"></div><button id="more-history" class="full" hidden></button>
 </section>
 <section id="edit" hidden><button type="button" class="topback" data-home>← Journal</button><h1>Fiche de crise</h1><p>Seul le début est nécessaire.</p>
   <form class="card" id="entry"><div class="pair timepair"><label>Début<input id="begin" type="datetime-local" required></label><label>Fin<input id="end" type="datetime-local"></label></div><p class="hint" id="zone-hint"></p><label class="check" id="unknown-wrap" hidden><input type="checkbox" id="unknown-end"> Clôturer sans heure de fin</label><label class="check"><input type="checkbox" id="approx"> Heure de début approximative</label>
@@ -268,7 +268,7 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
     <button class="full" id="save-fav">Ajouter un favori</button></form>
     <div id="library"></div>
   </details>
-  <h2>Historique des prises</h2><div id="dose-list"></div>
+  <h2>Historique des prises</h2><div id="dose-list"></div><button id="more-doses" class="full" hidden></button>
 </section>
 <section id="settings"  hidden><button class="topback" data-home>← Journal</button><h1>Réglages</h1><div class="card"><label>Apparence<select id="theme"><option value="dark">Ambre</option><option value="black">Noir AMOLED</option><option value="light">Clair</option></select></label>
 <label class="check"><input type="checkbox" id="large"> Agrandir le texte</label></div><h2>Sauvegardes</h2><p>Le journal reste sur cet appareil. Fais une sauvegarde chiffrée avant une désinstallation ou un changement d’appareil.</p><div id="rescue-info" class="card" hidden>Le contenu illisible sera conservé tel quel dans un fichier de secours chiffré. L’original ne sera pas modifié. Ce fichier permet une récupération manuelle, sans garantie de réparation.</div>
@@ -303,6 +303,8 @@ window.__errs=[];addEventListener('error',e=>window.__errs.push(String(e.message
 const $=id=>document.getElementById(id), storageKey='journal-avf-v1';
 // 33 million UTF-16 units, at most three UTF-8 bytes per unit, plus GCM tag and envelope.
 const MAX_UNITS=33000000, MAX_FILE=4*Math.ceil((3*MAX_UNITS+16)/3)+256;
+// Older versions reject larger collections: keep these counts unless a migration is planned.
+const MAX_RECORDS=10000, MAX_VISITS=10000, MAX_ITEMS=20000, PAGE=30;
 const nativeStore=window.JournalAndroid;
 const readStored=()=>nativeStore?nativeStore.readJournal()??localStorage.getItem(storageKey):localStorage.getItem(storageKey);
 function writeStored(raw){
@@ -382,7 +384,7 @@ function show(id){
   tell();window.scrollTo(0,0);
 }
 function validate(list){
-  if(!Array.isArray(list)||list.length>10000) throw Error('Format de journal invalide');
+  if(!Array.isArray(list)||list.length>MAX_RECORDS) throw Error('Format de journal invalide');
   const ids=new Set();let active=0;
   return list.map(r=>{
     if(!r||typeof r.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(r.id)||ids.has(r.id)||!validTime(r.start)||
@@ -396,7 +398,7 @@ const validDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isF
 // Preserve names as recorded, even if a favorite is renamed later.
 let visits=[];
 function validateVisits(list){
-  if(!Array.isArray(list)||list.length>10000)throw Error('Carnet invalide');
+  if(!Array.isArray(list)||list.length>MAX_VISITS)throw Error('Carnet invalide');
   const ids=new Set();
   return list.map(({id,when,title,questions,observations})=>{
     if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(id)||ids.has(id)||!validTime(when)||
@@ -411,7 +413,7 @@ const kinds=['Crise','Fond'],outcomes=['','Aucun','Partiel','Complet'];
 function validateTreatments(data){
   const ids=new Set();
   function items(rows,dose){
-    if(!Array.isArray(rows)||rows.length>20000)throw Error('Liste invalide');
+    if(!Array.isArray(rows)||rows.length>MAX_ITEMS)throw Error('Liste invalide');
     return rows.map(row=>{
       const {id,name,kind}=row;
       if(typeof id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(id)||ids.has(id)||
@@ -438,7 +440,7 @@ function parseJournal(payload){
   if(Array.isArray(payload))return {records:consolidateDates(validate(payload),{}),calm:Object.create(null),meds,appointments};
   if(![2,3,4].includes(payload?.version)||!payload.calm||typeof payload.calm!=='object'||Array.isArray(payload.calm))throw Error('Format de journal invalide');
   const entries=Object.entries(payload.calm);
-  if(entries.length>20000||entries.some(([d,v])=>!validDay(d)||v!==true))throw Error('Jours calmes invalides');
+  if(entries.length>MAX_ITEMS||entries.some(([d,v])=>!validDay(d)||v!==true))throw Error('Jours calmes invalides');
   const clean=validate(payload.records),calm=Object.assign(Object.create(null),payload.calm);
   consolidateDates(clean,calm);
   return {records:clean,calm,meds,appointments};
@@ -446,8 +448,15 @@ function parseJournal(payload){
 const journalPayload=(list,calm,meds=treatments,appointments=visits)=>appointments.length?
   {version:4,records:list,calm,treatments:meds,visits:appointments}:meds.library.length||meds.doses.length?
   {version:3,records:list,calm,treatments:meds}:Object.keys(calm).length?{version:2,records:list,calm}:list;
+const counter=new Intl.NumberFormat('fr-FR');
+// Each collection with its limit, so a full journal is explained instead of reported as a write error.
+const capacities=(list,calm,meds,appointments)=>[
+  ['crises',list.length,MAX_RECORDS],['prises',meds.doses.length,MAX_ITEMS],['favoris',meds.library.length,MAX_ITEMS],
+  ['rendez-vous',appointments.length,MAX_VISITS],['jours sans crise déclarés',Object.keys(calm).length,MAX_ITEMS]];
 async function commit(next,nextCalm=calmDays,meds=treatments,appointments=visits){
   if(blocked){tell('Le stockage local est indisponible. Aucune modification enregistrée.');return false}
+  const full=capacities(next,nextCalm,meds,appointments).find(([,n,max])=>n>max);
+  if(full){tell('Limite de '+counter.format(full[2])+' '+full[0]+' atteinte. Modification non enregistrée. Note l’information ailleurs et exporte une sauvegarde chiffrée.');return false}
   const expected=snapshot;
   const write=()=>{
     if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
@@ -575,6 +584,9 @@ function home(){
   $('quick-dose').hidden=!active;
   renderLive(active);
   $('quick').textContent=active?(active.approx?'Début approximatif · ':'Début · ')+attackDate(active)+'.':'Un appui suffit pour retenir l’heure.';
+  const near=capacities(records,calmDays,treatments,visits).filter(([,n,max])=>n>=max*0.9).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
+  $('capacity').hidden=!near;
+  $('capacity').textContent=near?'Journal presque plein : '+counter.format(near[1])+' '+near[0]+' sur '+counter.format(near[2])+'. Exporte une sauvegarde chiffrée.':'';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
   dashboard(sorted,active);tick();
   $('calm-date').max=day(Date.now());if(!$('calm-date').value||$('calm-date').value>$('calm-date').max)$('calm-date').value=$('calm-date').max;
@@ -583,16 +595,23 @@ function home(){
   renderDay();
   historyList();
 }
+let historyRows=[],historyShown=0;
 function historyList(){
   const q=fold($('query').value.trim()),side=$('side-filter').value,min=$('min-pain').value;
   const linked=new Set(treatments.doses.filter(d=>q&&fold(d.name).includes(q)).map(d=>d.link));
-  const sorted=records.filter(r=>(!filterDay||attackDay(r)===filterDay)&&(!side||side===r.side)&&
+  historyRows=records.filter(r=>(!filterDay||attackDay(r)===filterDay)&&(!side||side===r.side)&&
     (!min||(r.pain!==''&&Number(r.pain)>=Number(min)))&&
     (!q||linked.has(r.id)||fold(texts.map(k=>r[k]).join(' ')).includes(q))).sort((a,b)=>b.start-a.start);
   $('history-title').textContent=filterDay?dateOnly(new Date(filterDay+'T12:00')):'Historique';
   $('all').hidden=!filterDay;
-  const h=$('history');h.replaceChildren();if(!sorted.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune fiche correspondante.';h.append(p)}
-  for(const r of sorted){
+  const h=$('history');h.replaceChildren();historyShown=0;
+  if(!historyRows.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune fiche correspondante.';h.append(p)}
+  moreHistory(false);
+}
+// Render only the next batch; filters and statistics still use every record.
+function moreHistory(focus){
+  const h=$('history'),batch=historyRows.slice(historyShown,historyShown+PAGE);
+  for(const r of batch){
     const b=document.createElement('button'),title=document.createElement('strong'),meta=document.createElement('span'),score=document.createElement('span');
     b.className='row';title.textContent=(r.approx?'≈ ':'')+attackDate(r);meta.className='meta';score.className='intensity';
     score.textContent=r.pain!==''?r.pain+'/10':'';
@@ -600,8 +619,15 @@ function historyList(){
     meta.textContent=[r.active?'En cours':r.end===null?'Durée non notée':minutes(r.start,r.end)+' min',r.side,symptom.replace(/\n+/g,' · ')].filter(Boolean).join(' · ');
     b.append(title,score,meta);b.onclick=()=>openEdit(r);h.append(b);
   }
-
+  historyShown+=batch.length;
+  if(focus&&batch.length)h.children[historyShown-batch.length].focus();
+  showMore('more-history',historyShown,historyRows.length,'fiches');
 }
+function showMore(id,shown,total,noun){
+  $(id).hidden=shown>=total;
+  $(id).textContent='Afficher plus · '+counter.format(shown)+' '+noun+' sur '+counter.format(total);
+}
+$('more-history').onclick=()=>moreHistory(true);
 function renderDay(){
   calendar();
   const d=$('calm-date').value,has=records.some(r=>attackDay(r)===d),calm=!!calmDays[d];
@@ -1440,6 +1466,7 @@ function collectDoses(link){
   }
   return result;
 }
+let doseRows=[],doseShown=0,doseLinks=null;
 function renderMeds(){
   $('dose-form').hidden=true;
   $('library-form').closest('details').hidden=false;
@@ -1473,17 +1500,26 @@ function renderMeds(){
     $('library').append(row);
   }
   if(!treatments.doses.length)$('dose-list').append(element('p','Aucune prise enregistrée.','hint'));
-  const byId=new Map(records.map(r=>[r.id,r]));
-  for(const d of [...treatments.doses].sort((a,b)=>b.at-a.at)){
+  doseRows=[...treatments.doses].sort((a,b)=>b.at-a.at);doseShown=0;doseLinks=null;
+  moreDoses(false);
+}
+function moreDoses(focus){
+  doseLinks??=new Map(records.map(r=>[r.id,r]));
+  const list=$('dose-list'),batch=doseRows.slice(doseShown,doseShown+PAGE);
+  for(const d of batch){
     const row=action('',()=>editDose(d));
     row.className='row';
-    const linked=byId.get(d.link);
+    const linked=doseLinks.get(d.link);
     row.append(element('strong',d.name),element('span',d.kind,'intensity'),
       element('span',doseText(d).slice(d.name.length+d.kind.length+6),'meta'));
     if(linked)row.append(element('span','Crise du '+attackDate(linked),'meta'));
-    $('dose-list').append(row);
+    list.append(row);
   }
+  doseShown+=batch.length;
+  if(focus&&batch.length)list.children[doseShown-batch.length].focus();
+  showMore('more-doses',doseShown,doseRows.length,'prises');
 }
+$('more-doses').onclick=()=>moreDoses(true);
 function editDose(d=null,favorite=null,link=''){
   editingDose=d;
   $('dose-form').reset();tell();
@@ -1492,6 +1528,7 @@ function editDose(d=null,favorite=null,link=''){
   $('new-dose').hidden=true;
   $('dose-list').hidden=true;
   $('dose-list').previousElementSibling.hidden=true;
+  $('more-doses').hidden=true;
   $('delete-dose').hidden=!d;
   $('drug').value=d?.name??favorite?.name??'';
   $('kind').value=d?.kind??favorite?.kind??'Crise';

@@ -1,5 +1,18 @@
 # Journal des versions
 
+## [Non publié]
+
+- Historique des crises et des prises affiché par lots de 30 avec un bouton « Afficher plus ». La recherche, les filtres et les statistiques portent toujours sur toutes les fiches. Le focus passe à la première fiche ajoutée.
+- Message explicite lorsqu’une limite du journal est atteinte (10 000 crises, 20 000 prises, favoris ou jours sans crise, 10 000 rendez-vous), au lieu de « Impossible d’enregistrer ». Avertissement sur l’écran Suivi à partir de 90 % d’une limite. Limites et format de stockage inchangés, pour rester lisibles par les versions précédentes.
+- Nouveau scénario `tests/history.js` avec des fiches fictives.
+
+### Vérifications du 16 décembre 2026
+
+- Chromium (Playwright), stockage de recette `journal-avf-smoke-only`, données fictives. `tests/history.js` réussi ; il échoue sur la 0.7.1 comme attendu. `tests/smoke.js` (5 étapes), `suivi` (`legacy`, `midnight`), `verifyV3` et `verifyV4` réussis, résultats identiques à la 0.7.1 pour les autres scénarios lancés hors du lanceur Android.
+- Avec 10 000 crises fictives, la saisie rapide est refusée avec le message de limite et le journal reste identique après rechargement.
+- Mesure avec processeur ralenti six fois : pour 10 000 crises, ouverture de 977 à 683 ms, page de 40 979 à 1 102 éléments, retour à Suivi de 360 à 42 ms.
+- Non testé : APK, mise à jour Android par-dessus la 0.7.1, lecteur d’écran réel.
+
 ## [0.7.1] — 13 décembre 2026
 
 - Version testée et validée par l’utilisateur.

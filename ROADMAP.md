@@ -16,7 +16,8 @@ La prochaine priorité est de garder le journal rapide et facile à utiliser ave
 <a id="v080"></a>
 ## v0.8.0 — Performances et fiabilité
 
-- [ ] Afficher les crises et les prises par lots de 30 avec un bouton « Afficher plus ». Conserver les filtres et calculer les statistiques sur toute la période.
+- [ ] Afficher les crises et les prises par lots de 30 avec un bouton « Afficher plus ». Conserver les filtres et calculer les statistiques sur toute la période. *Réalisé dans le navigateur, validation Android à faire.*
+- [ ] Signaler clairement une limite atteinte et avertir à 90 %. *Réalisé dans le navigateur, validation Android à faire.* Décider ensuite s’il faut relever la limite de 10 000 crises, avec une migration lisible.
 - [ ] Construire les listes uniquement à l’ouverture de leur écran. Mesurer les temps avant et après sur un même émulateur.
 - [ ] Sauvegarder les brouillons localement et proposer leur reprise après un retour arrière ou une recréation de l’activité Android.
 - [ ] Conserver le dernier état valide et permettre sa récupération sans écraser automatiquement le journal courant.
