@@ -13,6 +13,14 @@
 - Mesure avec processeur ralenti six fois : pour 10 000 crises, ouverture de 977 à 683 ms, page de 40 979 à 1 102 éléments, retour à Suivi de 360 à 42 ms.
 - Non testé : APK, mise à jour Android par-dessus la 0.7.1, lecteur d’écran réel.
 
+### Vérifications Android du 17 décembre 2026
+
+- APK construit avec `tools/build_android.py` et la clé existante ; certificat identique à celui de la 0.7.1. Le manifeste indique encore `versionCode` 9 et `versionName` 0.7.1 : à incrémenter avant une sortie.
+- Émulateur jetable Android 14 (x86_64, Google APIs), mode avion, données fictives. `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --v7 --v6 --v5 --v4 --v3` réussi : la 0.7.1 est installée, puis le nouvel APK par-dessus, et la fiche existante est conservée.
+- `verifyHistory()` de `tests/history.js` réussi dans la WebView jetable, via un script temporaire hors dépôt, car le lanceur ne charge pas encore ce scénario. Le journal fictif a été restauré ensuite.
+- Vérification à la main avec 45 crises et 40 prises fictives. Dans Calendrier et dans Prises, un vrai appui sur « Afficher plus » affiche les fiches 31 à 45 et les prises 31 à 40, puis masque le bouton. Le focus passe au premier élément ajouté. Le bouton est exposé à l’accessibilité comme « Button », avec le libellé « Afficher plus · 30 fiches sur 45 ».
+- Non testé : écoute réelle avec TalkBack. TalkBack est présent sur l’émulateur, mais le double appui ne peut pas être simulé, l’émulateur n’a pas de son et ses captures système sont vides. Aussi non testés : téléphone réel, export et import via le sélecteur système, PDF enregistré.
+
 ## [0.7.1] — 13 décembre 2026
 
 - Version testée et validée par l’utilisateur.
