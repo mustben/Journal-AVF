@@ -49,7 +49,7 @@ Le journal accepte 33 000 000 unités UTF-16. La limite du fichier couvre le pir
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.7.0.apk --critical --v7 --v6 --v5 --v4 --v3
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --history --v7 --v6 --v5 --v4 --v3
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
@@ -63,3 +63,5 @@ Le scénario `--v6` charge `tests/visits.js`. Vérifier également le fichier PD
 Le scénario `--v7` prépare trois favoris fictifs sur la 0.6.0 avant la mise à jour et charge `tests/tags.js` après celle-ci. Il vérifie les tags, les saisies rapides, les brouillons, les favoris, le chiffrement et les statistiques. Après un arrêt forcé, le test vérifie les liens et l’ordre puis réinitialise les traitements de test avant les scénarios précédents.
 
 Le scénario `--critical` charge `tests/critical.js` et remplace temporairement le journal fictif par un contenu illisible pour vérifier le redémarrage protégé. Pour compléter le test, simuler Europe/Paris le 4 mars 2026 à 23 h 30, déclarer le 5 sans crise, passer à Asia/Tokyo et enregistrer à nouveau. Vérifier le 4 et le 5 après relecture. Tester également une copie de secours avec le sélecteur système.
+
+Le scénario `--history` charge `tests/history.js` dans la WebView jetable, vérifie les lots de 30, l’avertissement à 90 % et le refus au-delà de 10 000 crises, puis rétablit le journal fictif initial et vérifie un redémarrage. Contrôler séparément « Afficher plus » avec TalkBack.

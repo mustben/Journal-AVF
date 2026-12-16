@@ -34,6 +34,7 @@ def main():
     p.add_argument('--v6', action='store_true', help='Check appointments, privacy and merge decisions.')
     p.add_argument('--v7', action='store_true', help='Exercise treatment tags with a 0.6.0 or newer source.')
     p.add_argument('--critical', action='store_true', help='Exercise 0.7.1 safeguards with synthetic data.')
+    p.add_argument('--history', action='store_true', help='Check history batches of 30 and journal limits.')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -153,6 +154,16 @@ def main():
         adb('shell', 'am', 'force-stop', pkg)
         launch('Terminer la crise')
         print('Critical safeguards and recovery verified', flush=True)
+    if args.history:
+        def verify_history(ws):
+            before = evaluate(ws, 'JournalAndroid.readJournal()')
+            script = Path(__file__).with_name('history.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyHistory()')
+            assert evaluate(ws, 'JournalAndroid.writeJournal('+json.dumps(before)+')')
+        launch('Terminer la crise', verify_history)
+        adb('shell', 'am', 'force-stop', pkg)
+        launch('Terminer la crise')
+        print('History batches, 90 % warning and explicit limit verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):
