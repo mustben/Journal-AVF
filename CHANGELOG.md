@@ -28,7 +28,8 @@
 
 - `versionCode` 10 et `versionName` 0.8.0. APK signé avec la clé existante, vérifié en v2 et v3, certificat identique à celui de la 0.7.1. Aucune permission déclarée.
 - Émulateur jetable, mode avion, données fictives : `tests/android_launch.py --apk dist/Journal-AVF-v0.8.0.apk --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --history --v7 --v6 --v5 --v4 --v3` réussi. La 0.8.0 est installée par-dessus la 0.7.1 et la fiche existante est conservée.
-- Non testés sur cet APK précis : téléphone réel, TalkBack, sélecteur système et PDF enregistré.
+- Testé et validé par l’utilisateur sur son téléphone le 17 décembre 2026.
+- Non testés par Claude sur cet APK : TalkBack, sélecteur système et PDF enregistré.
 
 ## [0.7.1] — 13 décembre 2026
 
