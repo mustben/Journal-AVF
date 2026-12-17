@@ -28,7 +28,7 @@ La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. 
 - [ ] Séparer les symptômes des notes libres dans les nouvelles fiches et le PDF. Préserver le texte des anciennes fiches en cas d’ambiguïté.
 - [ ] Vérifier les confirmations sur Android et utiliser des dialogues natifs identifiés « Journal AVF ».
 - [ ] Aligner les libellés accessibles sur les tags et les dates visibles, puis corriger la hiérarchie des titres.
-- [ ] Afficher le numéro de version dans Réglages.
+- [x] Afficher le numéro de version dans Réglages. *Validé sur émulateur Android le 17 décembre 2026.*
 - [ ] Harmoniser les indicateurs de durée ou expliquer clairement la différence entre moyenne et médiane.
 
 <a id="v090"></a>

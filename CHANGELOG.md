@@ -1,5 +1,16 @@
 # Journal des versions
 
+## [Non publié]
+
+- Réglages affiche le numéro de version en bas de l’écran (« Journal AVF · version 0.8.0 »). La construction Android s’arrête si ce texte ne correspond pas au `versionName` du manifeste.
+
+### Vérifications du 17 décembre 2026
+
+- `tools/build_android.py` refuse de construire avec un manifeste temporairement passé en 0.8.1, puis construit normalement une fois le manifeste rétabli.
+- Émulateur jetable, mode avion, données fictives : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3` réussi. Après la mise à jour, le lanceur vérifie que le texte affiché correspond au `versionName` installé.
+- Ligne de version contrôlée à l’écran dans les thèmes ambre et clair.
+- Non testés : téléphone réel, TalkBack, thème noir AMOLED et texte agrandi.
+
 ## [0.8.0] — 17 décembre 2026
 
 - Version testée et validée par l’utilisateur.

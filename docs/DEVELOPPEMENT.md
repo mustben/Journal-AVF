@@ -35,7 +35,7 @@ Installer Python 3.9+, un JDK 17 et les paquets Android SDK `platforms;android-3
 python tools/build_android.py --sdk <dossier-sdk> --java <dossier-jdk>
 ```
 
-Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signature. La clé de production existante et son fichier de phrase secrète doivent rester hors dépôt ; l’emplacement par défaut est `~/.journal-avf-signing/`. Ne pas exposer leur contenu. Le script refuse une clé absente ou incomplète. Seule l’option explicite `--create-key` crée une nouvelle paire dans un répertoire sans identifiants. Le nouveau binaire ne peut pas mettre à jour l’APK déjà installé s’il est signé par une autre clé. Incrémenter `versionCode` et `versionName` dans le manifeste pour la prochaine sortie.
+Le script produit `dist/Journal-AVF.apk`, vérifie l’alignement et la signature. La clé de production existante et son fichier de phrase secrète doivent rester hors dépôt ; l’emplacement par défaut est `~/.journal-avf-signing/`. Ne pas exposer leur contenu. Le script refuse une clé absente ou incomplète. Seule l’option explicite `--create-key` crée une nouvelle paire dans un répertoire sans identifiants. Le nouveau binaire ne peut pas mettre à jour l’APK déjà installé s’il est signé par une autre clé. Incrémenter `versionCode` et `versionName` dans le manifeste pour la prochaine sortie, ainsi que le texte de `#app-version` dans `app/index.html` : le script refuse de construire si ce texte diffère du `versionName`.
 
 ## Fiabilité depuis la 0.7.1
 

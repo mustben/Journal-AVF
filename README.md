@@ -33,7 +33,7 @@ Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer 
 - **Calendrier** permet de combiner une date, un côté, une intensité minimale et une recherche dans les notes, symptômes et noms de traitements associés. « Effacer les filtres » rétablit toutes les fiches.
 - **Prises** permet de noter une ou plusieurs prises par crise ou une prise indépendante. Seuls le nom, le type et l’heure sont nécessaires. Le délai et le soulagement sont déclaratifs. Toucher une prise pour la modifier. Gérer les favoris dans la section dépliable. Renommer ou archiver un favori conserve l’historique. Supprimer une crise détache les prises associées. Après une suppression, « Annuler » reste disponible 15 secondes sur le même écran.
 - **Analyse → Statistiques** compare la période sélectionnée à la période immédiatement précédente de même longueur. Utiliser les menus pour changer les graphiques. Les prises sont comptées par date de prise. La carte annuelle couvre toute l’année de la date de fin. Ces données ne mesurent pas l’efficacité des traitements.
-- **Réglages** regroupe les sauvegardes, les thèmes ambre, noir AMOLED et clair, et le texte agrandi. Les préférences visuelles restent sur l’appareil.
+- **Réglages** regroupe les sauvegardes, les thèmes ambre, noir AMOLED et clair, et le texte agrandi. Le numéro de version installé apparaît en bas de l’écran. Les préférences visuelles restent sur l’appareil.
 
 ## Installation et usage
 

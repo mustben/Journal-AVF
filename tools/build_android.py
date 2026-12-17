@@ -2,6 +2,7 @@
 import argparse
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import subprocess
@@ -39,6 +40,9 @@ def main():
         (build/sub).mkdir(parents=True, exist_ok=True)
     dist.mkdir(exist_ok=True)
     resources, unsigned, aligned = (build/x for x in ('resources.zip','unsigned.apk','aligned.apk'))
+    version = re.search(r'android:versionName="([^"]+)"', (ROOT/'android/AndroidManifest.xml').read_text(encoding='utf-8')).group(1)
+    if f'id="app-version">Journal AVF · version {version}<' not in (ROOT/'app/index.html').read_text(encoding='utf-8'):
+        cli.error(f'app/index.html must show version {version} in #app-version, like the manifest.')
     shutil.copyfile(ROOT/'app/index.html', build/'assets/index.html')
     run(bt/('aapt2'+suffix),'compile','--dir',ROOT/'android/res','-o',resources)
     run(bt/('aapt2'+suffix),'link','-o',unsigned,'-I',jar,'--manifest',ROOT/'android/AndroidManifest.xml','-A',build/'assets','--java',build/'generated',resources)

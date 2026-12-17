@@ -90,6 +90,8 @@ def main():
     if args.upgrade_from:
         def verify_upgrade(ws):
             assert evaluate(ws,"document.getElementById('week-count').textContent") == '1'
+            installed = re.search(r'versionName=(\S+)', adb('shell', 'dumpsys', 'package', pkg)).group(1)
+            assert evaluate(ws,"document.getElementById('app-version').textContent") == 'Journal AVF · version '+installed
             if args.v7:
                 assert evaluate(ws,"treatments.library.length===3 && records.length===1")
             else:
