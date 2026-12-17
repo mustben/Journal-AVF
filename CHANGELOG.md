@@ -19,7 +19,8 @@
 - Émulateur jetable Android 14 (x86_64, Google APIs), mode avion, données fictives. `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --v7 --v6 --v5 --v4 --v3` réussi : la 0.7.1 est installée, puis le nouvel APK par-dessus, et la fiche existante est conservée.
 - `verifyHistory()` de `tests/history.js` réussi dans la WebView jetable, d’abord via un script temporaire hors dépôt, puis avec la nouvelle option `--history` de `tests/android_launch.py`. La série complète `--upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --history --v7 --v6 --v5 --v4 --v3` réussit ; le journal fictif est rétabli avant `--v3`.
 - Vérification à la main avec 45 crises et 40 prises fictives. Dans Calendrier et dans Prises, un vrai appui sur « Afficher plus » affiche les fiches 31 à 45 et les prises 31 à 40, puis masque le bouton. Le focus passe au premier élément ajouté. Le bouton est exposé à l’accessibilité comme « Button », avec le libellé « Afficher plus · 30 fiches sur 45 ».
-- Non testé : écoute réelle avec TalkBack. TalkBack est présent sur l’émulateur, mais le double appui ne peut pas être simulé, l’émulateur n’a pas de son et ses captures système sont vides. Aussi non testés : téléphone réel, export et import via le sélecteur système, PDF enregistré.
+- Testé et approuvé par l’utilisateur sur son téléphone le 17 décembre 2026.
+- Non testé : écoute réelle avec TalkBack. TalkBack est présent sur l’émulateur, mais le double appui ne peut pas être simulé, l’émulateur n’a pas de son et ses captures système sont vides. Aussi non testés par Claude : export et import via le sélecteur système, PDF enregistré.
 
 ## [0.7.1] — 13 décembre 2026
 
