@@ -2,7 +2,7 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence [v0.7.1](https://github.com/mustben/Journal-AVF/tree/v0.7.1)** sur `main`. La version précédente reste disponible au tag `v0.7.0`.
+**Version de référence [v0.8.0](https://github.com/mustben/Journal-AVF/tree/v0.8.0)** sur `main`. La version précédente reste disponible au tag `v0.7.1`.
 
 - [Feuille de route — priorités, tâches restantes et nouvelles idées](ROADMAP.md)
 - [Historique des versions](CHANGELOG.md)
@@ -10,14 +10,17 @@ Journal personnel hors ligne pour noter des crises d’algie vasculaire de la fa
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Installer la version 0.7.1
+## Installer la version 0.8.0
 
-Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.7.1.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.8.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+
+- **Historique** — Calendrier et Prises affichent 30 fiches à la fois. « Afficher plus » ajoute les 30 suivantes. La recherche, les filtres et les statistiques portent toujours sur tout le journal.
+- **Limites du journal** — Suivi prévient à partir de 90 % d’une limite (10 000 crises, 20 000 prises, favoris ou jours sans crise, 10 000 rendez-vous). Une fois la limite atteinte, un message l’indique et le journal n’est pas modifié.
 
 - **Chronomètre** — Le bouton ignore les appuis pendant les trois premières secondes et demande confirmation avant une minute. Après quatre heures ou un changement de jour, indique la fin ou choisis la clôture sans heure.
 - **Dates** — La saisie refuse les heures futures et demande confirmation à partir de quatre heures de durée. Une nouvelle crise garde sa date locale de début en voyage. Vérifie les anciennes fiches dont le fuseau est inconnu.
 - **Sauvegardes** — Saisis deux fois la phrase pour créer le fichier, une seule pour le lire. Tu peux l’afficher pendant 20 secondes. Conserve-la séparément.
-- **Journal illisible** — Si le contenu reste accessible, ouvre les sauvegardes depuis l’alerte et exporte une copie de secours chiffrée. Conserve l’original. « Examiner la sauvegarde » permet de lire cette copie dans la 0.7.1, sans réparer ni remplacer le journal.
+- **Journal illisible** — Si le contenu reste accessible, ouvre les sauvegardes depuis l’alerte et exporte une copie de secours chiffrée. Conserve l’original. « Examiner la sauvegarde » permet de lire cette copie depuis la 0.7.1, sans réparer ni remplacer le journal.
 
 - **Analyse → Consultations** permet d’ajouter un rendez-vous passé ou futur, de préparer des questions puis de consigner des observations. Déplier la fiche pour la modifier ou la supprimer.
 - **Analyse → PDF** conserve les préférences de présentation (graphiques, calendrier et mise en page). Choisir les données sensibles à chaque export. Les prises sont incluses par date de prise, les textes de traitement et de soulagement par date de début de crise. Les symptômes et notes des crises et l’annexe ont leurs propres cases. Pour le carnet, sélectionner les rendez-vous indépendamment de la période puis les rubriques souhaitées. Vérifier l’aperçu avant d’imprimer. Pour une période de plus de 3 660 jours, désactiver le calendrier ou fractionner le rapport.
@@ -51,7 +54,7 @@ Le PDF A4 affiche la médiane des durées et la moyenne des intensités à parti
 
 Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
 
-La version 0.7.1 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.8.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 

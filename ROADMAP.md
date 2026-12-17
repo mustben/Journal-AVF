@@ -1,23 +1,24 @@
 # Journal AVF — Feuille de route
 
-**Version publiée [v0.7.1](https://github.com/mustben/Journal-AVF/tree/v0.7.1)** · Mise à jour le 13 décembre 2026
+**Version publiée [v0.8.0](https://github.com/mustben/Journal-AVF/tree/v0.8.0)** · Mise à jour le 17 décembre 2026
 
 La prochaine priorité est de garder le journal rapide et facile à utiliser avec plusieurs années de données. Les versions ci-dessous sont des objectifs proposés. Leur contenu peut évoluer avec les retours d’utilisation et les tests.
 
 | Étape | Objectif |
 | --- | --- |
-| [v0.8.0](#v080) | Garder une saisie rapide et fiable avec plusieurs années de données |
+| [v0.8.1](#v081) | Garder une saisie rapide et fiable avec plusieurs années de données |
 | [v0.9.0](#v090) | Simplifier la maintenance et automatiser les tests |
 | [v0.10.0](#v0100) | Enrichir le suivi et la préparation des consultations |
 | [v1.0.0](#v100) | Valider la stabilité et préparer la distribution |
 
 **[Ajouter une idée](#idees)** · [Versions livrées](CHANGELOG.md) · [Guide de développement et de test](docs/DEVELOPPEMENT.md)
 
-<a id="v080"></a>
-## v0.8.0 — Performances et fiabilité
+<a id="v081"></a>
+## v0.8.1 — Performances et fiabilité (suite)
 
-- [x] Afficher les crises et les prises par lots de 30 avec un bouton « Afficher plus ». Conserver les filtres et calculer les statistiques sur toute la période. *Validé sur émulateur Android le 17 décembre 2026 ; essai avec TalkBack actif à faire.*
-- [x] Signaler clairement une limite atteinte et avertir à 90 %. *Validé sur émulateur Android le 17 décembre 2026.*
+La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. Les tâches suivantes restent à faire.
+
+- [ ] Vérifier « Afficher plus » avec TalkBack actif sur un appareil de test.
 - [ ] Décider s’il faut relever la limite de 10 000 crises, avec une migration lisible.
 - [ ] Construire les listes uniquement à l’ouverture de leur écran. Mesurer les temps avant et après sur un même émulateur.
 - [ ] Sauvegarder les brouillons localement et proposer leur reprise après un retour arrière ou une recréation de l’activité Android.

@@ -1,7 +1,7 @@
 # Reprendre Journal AVF
 
 1. Ouvrir la racine du dépôt. Exécuter `git status --short --branch` et `git log --all --oneline --decorate -12` ; ne pas supposer que `main` contient la dernière version.
-2. Lire [README.md](README.md), [CHANGELOG.md](CHANGELOG.md) et [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md). Partir de `main`, qui contient la `v0.7.1`. Utiliser le tag `v0.7.1` pour retrouver exactement le code de l’APK livré.
+2. Lire [README.md](README.md), [CHANGELOG.md](CHANGELOG.md) et [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md). Partir de `main`, qui contient la `v0.8.0`. Utiliser le tag `v0.8.0` pour retrouver exactement le code de l’APK livré.
 3. Travailler sur une branche dédiée. Préserver les changements déjà présents, ne pas réécrire les tags, et ne pas fusionner vers `main` ni pousser ou publier sans accord explicite. Mettre à jour le changelog et noter les tests réellement exécutés.
 
 ## Invariants

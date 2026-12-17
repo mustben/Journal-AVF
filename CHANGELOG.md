@@ -1,6 +1,8 @@
 # Journal des versions
 
-## [Non publié]
+## [0.8.0] — 17 décembre 2026
+
+- Version testée et validée par l’utilisateur.
 
 - Historique des crises et des prises affiché par lots de 30 avec un bouton « Afficher plus ». La recherche, les filtres et les statistiques portent toujours sur toutes les fiches. Le focus passe à la première fiche ajoutée.
 - Message explicite lorsqu’une limite du journal est atteinte (10 000 crises, 20 000 prises, favoris ou jours sans crise, 10 000 rendez-vous), au lieu de « Impossible d’enregistrer ». Avertissement sur l’écran Suivi à partir de 90 % d’une limite. Limites et format de stockage inchangés, pour rester lisibles par les versions précédentes.
@@ -15,12 +17,18 @@
 
 ### Vérifications Android du 17 décembre 2026
 
-- APK construit avec `tools/build_android.py` et la clé existante ; certificat identique à celui de la 0.7.1. Le manifeste indique encore `versionCode` 9 et `versionName` 0.7.1 : à incrémenter avant une sortie.
+- APK construit avec `tools/build_android.py` et la clé existante ; certificat identique à celui de la 0.7.1. Ces essais ont utilisé le manifeste non incrémenté (`versionCode` 9).
 - Émulateur jetable Android 14 (x86_64, Google APIs), mode avion, données fictives. `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --v7 --v6 --v5 --v4 --v3` réussi : la 0.7.1 est installée, puis le nouvel APK par-dessus, et la fiche existante est conservée.
 - `verifyHistory()` de `tests/history.js` réussi dans la WebView jetable, d’abord via un script temporaire hors dépôt, puis avec la nouvelle option `--history` de `tests/android_launch.py`. La série complète `--upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --history --v7 --v6 --v5 --v4 --v3` réussit ; le journal fictif est rétabli avant `--v3`.
 - Vérification à la main avec 45 crises et 40 prises fictives. Dans Calendrier et dans Prises, un vrai appui sur « Afficher plus » affiche les fiches 31 à 45 et les prises 31 à 40, puis masque le bouton. Le focus passe au premier élément ajouté. Le bouton est exposé à l’accessibilité comme « Button », avec le libellé « Afficher plus · 30 fiches sur 45 ».
 - Testé et approuvé par l’utilisateur sur son téléphone le 17 décembre 2026.
 - Non testé : écoute réelle avec TalkBack. TalkBack est présent sur l’émulateur, mais le double appui ne peut pas être simulé, l’émulateur n’a pas de son et ses captures système sont vides. Aussi non testés par Claude : export et import via le sélecteur système, PDF enregistré.
+
+### Vérifications de l’APK 0.8.0 du 17 décembre 2026
+
+- `versionCode` 10 et `versionName` 0.8.0. APK signé avec la clé existante, vérifié en v2 et v3, certificat identique à celui de la 0.7.1. Aucune permission déclarée.
+- Émulateur jetable, mode avion, données fictives : `tests/android_launch.py --apk dist/Journal-AVF-v0.8.0.apk --upgrade-from dist/Journal-AVF-v0.7.1.apk --critical --history --v7 --v6 --v5 --v4 --v3` réussi. La 0.8.0 est installée par-dessus la 0.7.1 et la fiche existante est conservée.
+- Non testés sur cet APK précis : téléphone réel, TalkBack, sélecteur système et PDF enregistré.
 
 ## [0.7.1] — 13 décembre 2026
 
