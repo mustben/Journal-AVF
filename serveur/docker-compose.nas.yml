@@ -1,0 +1,18 @@
+# Variante : le conteneur écrit directement sur un partage SMB du NAS.
+# Utilisation (depuis serveur/) :
+#   docker compose -f docker-compose.yml -f docker-compose.nas.yml up -d --build
+# Renseigner NAS_HOTE, NAS_PARTAGE, NAS_UTILISATEUR et NAS_MOT_DE_PASSE dans serveur/.env.
+# Nécessite Docker Compose 2.24 ou plus récent (balise !override).
+services:
+  journal-avf:
+    volumes: !override
+      - nas:/donnees
+
+volumes:
+  nas:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_HOTE:?NAS_HOTE manquant}/${NAS_PARTAGE:?NAS_PARTAGE manquant}"
+      # seal = chiffrement SMB 3 sur le réseau. Le retirer si le NAS ne le prend pas en charge.
+      o: "username=${NAS_UTILISATEUR},password=${NAS_MOT_DE_PASSE},uid=10001,gid=10001,file_mode=0600,dir_mode=0700,vers=3.0,seal"
