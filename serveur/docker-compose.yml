@@ -1,0 +1,22 @@
+# Serveur maison Journal AVF — réseau local uniquement.
+# Copier serveur/.env.exemple en serveur/.env et le remplir avant le premier lancement.
+services:
+  journal-avf:
+    build:
+      context: ..
+      dockerfile: serveur/Dockerfile
+    image: journal-avf-serveur:local
+    container_name: journal-avf-serveur
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${PORT_HOTE:-8787}:8787"
+    volumes:
+      - "${DOSSIER_SAUVEGARDES:-./donnees}:/donnees"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

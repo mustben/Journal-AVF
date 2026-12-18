@@ -1,5 +1,18 @@
 # Journal des versions
 
+## Non publié — expérimental : serveur maison (branche `claude/serveur-maison`)
+
+- Nouveau dossier `serveur/` : service Docker pour le réseau local. Il reçoit les sauvegardes `.avf` envoyées depuis le navigateur du téléphone et les range dans un dossier ou sur un partage SMB du NAS. Il ne les déchiffre jamais. Voir [serveur/README.md](serveur/README.md).
+- Visionneuse générée depuis `app/index.html` au build. Elle remplace le stockage local par un stockage en mémoire et charge la sauvegarde choisie. Le déchiffrement se fait dans le navigateur du PC. Calendrier, prises, statistiques et PDF sont ceux de l'app.
+- L'app et l'APK ne changent pas : aucune permission ajoutée.
+
+### Vérifications du 18 décembre 2026 (Windows, Python 3.14, données fictives)
+
+- `python -m unittest discover -s serveur/tests` : 16 tests réussis. Ils couvrent l'accès par code, le cookie, la limite d'essais, l'enveloppe invalide, la taille maximale, les chemins `..`, l'envoi, la déduplication, l'absence de fichier temporaire restant et la génération de la visionneuse depuis l'app 0.8.0.
+- Serveur lancé hors Docker, navigateur intégré sur `http://localhost:8787`. Une crise fictive a été créée dans la visionneuse, puis chiffrée avec `protect` et envoyée. Ouverture depuis la liste, saisie de la phrase de passe, aperçu (+1 crise), confirmation. La crise apparaît dans le calendrier et l'écran PDF compte 1 crise. Après rechargement, le journal est vide et `localStorage`, `sessionStorage` et IndexedDB sont vides.
+- Envoi par le formulaire en vue mobile (375 × 812) : un second envoi du même fichier est signalé comme déjà enregistré.
+- Non testés : `docker compose` (Docker absent de ce PC), variante SMB du NAS, envoi depuis un vrai téléphone sur le Wi-Fi, page ouverte par l'adresse IP locale (masquage de « Ouvrir »), impression réelle du PDF depuis la visionneuse.
+
 ## [0.8.0] — 17 décembre 2026
 
 - Version testée et validée par l’utilisateur.
