@@ -30,6 +30,40 @@ async function verifyWidget() {
   check(records.length===0&&!current(),'Annulation du début');
   check($('status').textContent.includes('annulé'),'Message d’annulation');
 
+  // Annulation : la déclaration « aucune crise » du jour est rétablie.
+  const today=day(Date.now());
+  check(await commit([],{[today]:true}),'Déclarer le jour sans crise');
+  check(await startFromWidget(Date.now())===true&&!calmDays[today],'Début un jour déclaré sans crise');
+  await $('undo').onclick();
+  check(records.length===0&&calmDays[today]===true,'Déclaration du jour rétablie');
+  check(parseJournal(JSON.parse(readStored())).calm[today]===true,'Déclaration rétablie dans le stockage');
+  check(await commit([],{}),'Vider');
+
+  // Saisie ouverte : les deux widgets la conservent, la crise est quand même enregistrée.
+  const forms=[
+    ['fiche',()=>openEdit(),'edit','symptoms'],
+    ['prise',()=>{$('therapy').click();editDose()},'dose-form','drug'],
+    ['rendez-vous',()=>{$('consult').click();$('visits-tab').click();editVisit()},'visit-form','questions']];
+  for(const [name,open,form,field] of forms){
+    open();$(field).value='brouillon fictif';
+    const kept=()=>$(form).getClientRects().length>0&&$(field).value==='brouillon fictif';
+    window.openQuick();
+    check(kept()&&$('status').textContent.includes('conservée'),'Widget de saisie : '+name+' conservée');
+    check(await startFromWidget(Date.now())===true&&current()&&kept(),'Widget de crise : '+name+' conservée');
+    check(await startFromWidget(Date.now())===false&&kept(),'Second appui : '+name+' conservée');
+    check(await commit([]),'Vider');
+    check(await startFromWidget(Date.now())===true,'Début pour annulation');
+    await $('undo').onclick();
+    check(!records.length&&kept(),'Annulation : '+name+' conservée');
+    home();
+  }
+  openEdit();$('symptoms').value='brouillon fictif';$('begin').value=local(Date.now()-86400000);
+  check(await startFromWidget(Date.now())===true,'Début pendant une fiche');
+  await $('entry').onsubmit(new Event('submit',{cancelable:true}));
+  check(records.length===2&&current()&&records.some(r=>r.symptoms==='brouillon fictif'),'Fiche et crise du widget enregistrées');
+  check(!$('home').hidden,'Retour au journal après enregistrement');
+  check(await commit([]),'Vider');home();
+
   // Annulation refusée si le journal a changé entre-temps.
   check(await startFromWidget(Date.now())===true,'Début pour annulation refusée');
   const undo=$('undo').onclick;

@@ -2,6 +2,7 @@ package local.journalavf;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
@@ -177,8 +178,14 @@ public final class MainActivity extends Activity {
             return getSharedPreferences("avf-journal", MODE_PRIVATE).getString("records", null);
         }
         @JavascriptInterface public boolean writeJournal(String json) {
-            return json != null && json.length() <= MAX_UNITS && getSharedPreferences("avf-journal", MODE_PRIVATE)
-                    .edit().putString("records", json).commit();
+            if (json == null || json.length() > MAX_UNITS) return false;
+            SharedPreferences prefs = getSharedPreferences("avf-journal", MODE_PRIVATE);
+            String previous = prefs.getString("records", null);
+            if (prefs.edit().putString("records", json).commit()) return true;
+            // commit() changes the in-memory copy even when the disk write fails.
+            // Put the previous journal back so that later reads match the disk.
+            prefs.edit().putString("records", previous).commit();
+            return false;
         }
         @JavascriptInterface public void saveBackup(String name, String data) {
             // The WebView bridge serializes calls on its own thread.
