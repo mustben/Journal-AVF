@@ -690,7 +690,8 @@ $('start').onclick=async()=>{
   const r=current();if(r){
     const elapsed=Date.now()-r.start;
     if(elapsed>=0&&elapsed<3000){tell('Début enregistré. Attends trois secondes avant de terminer.');return}
-    if(elapsed<0||elapsed>=4*3600000||attackDay(r)!==day(Date.now())){
+    // Compare both days in the zone of the start, so that travel alone is not a new day.
+    if(elapsed<0||elapsed>=4*3600000||attackDay(r)!==wallInput(Date.now(),r.startOffset).slice(0,10)){
       openEdit(r);
       tell('Vérifie la fin de la crise. Indique une heure, coche la clôture sans heure ou reviens au journal pour la laisser en cours.');
       return;
@@ -1188,6 +1189,7 @@ function updateRestore(){
     'Déclarations écartées en présence d’une crise · '+removed.length).join('\n');
   const warning=$('restore-warning');
   const active=attacks.filter(r=>r.active);
+  const kept=active.length>1&&active.some(r=>r.id===pending.active)?pending.active:null;
   warning.replaceChildren();
   if(left)warning.textContent=left+' choix restant(s) avant confirmation.';
   if(!left&&active.length>1){
@@ -1195,15 +1197,16 @@ function updateRestore(){
     const select=element('select','');
     select.add(new Option('Choisir une crise',''));
     for(const r of active)select.add(new Option((current()?.id===r.id?'Téléphone':'Sauvegarde')+' · '+attackDate(r),r.id));
+    select.value=kept||'';
     select.onchange=()=>{
       pending.active=select.value;
       $('apply-restore').disabled=!select.value;
     };
     warning.append(select);
   }
-  pending.active=null;
+  pending.active=kept;
   pending.next=next;
-  $('apply-restore').disabled=!!left||active.length>1;
+  $('apply-restore').disabled=!!left||(active.length>1&&!kept);
 }
 $('conflicts').onchange=updateRestore;
 $('apply-restore').onclick=async()=>{
@@ -1315,7 +1318,7 @@ function addPinControls(row,item,pins){
     if(direction)pins.splice(index+direction,0,item.id);
     else if(index<0)pins.push(item.id);
     const order=new Map(pins.map((id,i)=>[id,i+1]));
-    const library=treatments.library.map(f=>f.kind===item.kind?{...f,pin:order.get(f.id)}:f);
+    const library=treatments.library.map(f=>f.kind===item.kind&&!f.archived?{...f,pin:order.get(f.id)}:f);
     if(await commit(records,calmDays,{...treatments,library}))renderMeds();
   }
   row.append(action(item.pin?'Détacher':'Épingler',()=>reorder(0)));
@@ -1474,7 +1477,8 @@ function draftCard(d,open){
 }
 function collectDoses(link){
   const result=treatments.doses.filter(d=>d.link!==link);
-  const added=new Set();
+  const slot=d=>drugKey(d)+'|'+Math.floor(d.at/60000);
+  const added=new Map(); // slot -> true while every dose in it was already there
   const original=new Map(treatments.doses.map(x=>[x.id,x]));
   for(const [i,d] of draftDoses.entries()){
     if(!d.name.trim()||!validTime(d.at)||(d.at>Date.now()&&d.at!==original.get(d.id)?.at)){
@@ -1484,11 +1488,10 @@ function collectDoses(link){
       tell('Vérifie le nom et l’heure de la prise. La date ne peut pas être future.');
       return null;
     }
-    const key=drugKey(d)+'|'+Math.floor(d.at/60000);
-    const old=original.get(d.id);
-    if(added.has(key)&&(!old||old.at!==d.at||!sameName(old,d))&&
+    const key=slot(d),old=original.get(d.id),kept=!!old&&slot(old)===key;
+    if(added.has(key)&&!(kept&&added.get(key))&&
       !confirm('Deux prises du même traitement ont la même heure. Enregistrer les deux ?'))return null;
-    added.add(key);
+    added.set(key,kept&&added.get(key)!==false);
     result.push({...d,name:d.name.trim(),amount:d.amount.trim(),unit:d.unit.trim(),link});
   }
   return result;

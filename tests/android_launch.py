@@ -35,6 +35,7 @@ def main():
     p.add_argument('--v7', action='store_true', help='Exercise treatment tags with a 0.6.0 or newer source.')
     p.add_argument('--critical', action='store_true', help='Exercise 0.7.1 safeguards with synthetic data.')
     p.add_argument('--history', action='store_true', help='Check history batches of 30 and journal limits.')
+    p.add_argument('--details', action='store_true', help='Check dose duplicates, archived pins, restore choices, travel and drafts kept by widgets.')
     p.add_argument('--widget-crisis', action='store_true', help='Check the “Crise en cours” widget (uses adb root when available).')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
@@ -167,6 +168,17 @@ def main():
         adb('shell', 'am', 'force-stop', pkg)
         launch('Terminer la crise')
         print('History batches, 90 % warning and explicit limit verified', flush=True)
+    if args.details:
+        def verify_details(ws):
+            before = evaluate(ws, 'JournalAndroid.readJournal()')
+            for name, call in (('details.js', 'verifyDetails()'), ('widget.js', 'verifyWidget()')):
+                script = Path(__file__).with_name(name).read_text(encoding='utf-8')
+                assert evaluate(ws, script + '\n' + call)
+            assert evaluate(ws, 'JournalAndroid.writeJournal('+json.dumps(before)+')')
+        launch('Terminer la crise', verify_details)
+        adb('shell', 'am', 'force-stop', pkg)
+        launch('Terminer la crise')
+        print('Dose duplicates, archived pins, restore choice, travel and drafts kept by widgets verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):

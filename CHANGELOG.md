@@ -9,11 +9,18 @@
 - Un appui sur un widget conserve la fiche, la prise ou le rendez-vous en cours de saisie. Le widget « Crise en cours » enregistre quand même le début.
 - Android : après un échec d’écriture, l’app affiche « Impossible d’enregistrer » et peut enregistrer à nouveau dès que le stockage le permet. Auparavant, elle signalait à tort un changement dans une autre fenêtre et refusait tout jusqu’au redémarrage.
 
+- Fiche de crise : déplacer une prise à l’heure d’une autre prise du même traitement demande toujours confirmation. Un doublon déjà accepté ne redemande rien.
+- Réordonner ou épingler un favori ne retire plus l’épingle des favoris archivés du même type.
+- Restauration avec deux crises en cours : le choix de la crise à garder n’est plus effacé quand un autre choix change.
+- En voyage, le changement de fuseau ne compte plus comme un changement de jour : une crise courte se termine directement.
+- Nouveau scénario `tests/details.js`, lancé par `tests/android_launch.py --details`.
+
 ### Vérifications du 21 décembre 2026 (corrections après relecture)
 
 - Edge sans interface, stockage de recette, données fictives : `verifyWidget()` complété (déclaration du jour rétablie, saisies conservées) et `verifyHistory()` réussis. Le nouveau `verifyWidget()` échoue sur l’ancien code, comme attendu.
 - Émulateur jetable Android 14, mode avion : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi.
 - Même émulateur, dossier des préférences rendu non inscriptible : échec signalé correctement, journal intact, enregistrement de nouveau possible ensuite et conservé après redémarrage.
+- Défauts mineurs : `verifyDetails()` réussi dans Edge ; il échoue si l’une des quatre corrections est retirée. Suite Android ci-dessus relancée avec `--details` sur l’APK final : réussie.
 - Non testés : téléphone réel, appui réel sur le widget pendant une saisie.
 
 ### Vérifications du 21 décembre 2026 (widget de crise)

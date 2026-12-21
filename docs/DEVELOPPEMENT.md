@@ -66,4 +66,6 @@ Le scénario `--critical` charge `tests/critical.js` et remplace temporairement 
 
 Le scénario `--history` charge `tests/history.js` dans la WebView jetable, vérifie les lots de 30, l’avertissement à 90 % et le refus au-delà de 10 000 crises, puis rétablit le journal fictif initial et vérifie un redémarrage. Contrôler séparément « Afficher plus » avec TalkBack.
 
+Le scénario `--details` charge `tests/details.js` et `tests/widget.js` dans la WebView jetable. Il vérifie les doublons de prises, l’épingle des favoris archivés, le choix de la crise à garder lors d’une restauration, la clôture en voyage et la conservation des saisies par les widgets, puis rétablit le journal fictif initial.
+
 Le scénario `--widget-crisis` vérifie que le widget « Crise en cours » est enregistré et qu’une intention `START_CRISIS` venue de l’extérieur ne crée aucune crise. Il vérifie aussi que l’activité `CrisisStart` n’est pas exportée. Avec `adb root` (images `google_apis`), il lance `CrisisStart` pour contrôler le début, le second appui, l’annulation et le redémarrage ; sinon il appelle `startFromWidget` dans la WebView. `tests/widget.js` (`verifyWidget()`) couvre la même logique dans Chromium avec le stockage de recette.
