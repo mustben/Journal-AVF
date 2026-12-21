@@ -146,6 +146,14 @@ body{font-family:Roboto,'Segoe UI',sans-serif}main{max-width:620px;padding:18px 
   .dose-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}
   .dose-totals span{background:var(--base);border-radius:12px;padding:10px;min-width:0;font-size:13px;color:var(--muted)}
   .dose-totals strong{color:var(--mint);display:block;font-size:21px}
+  /* Swipes: a screen partly outside the window must never widen the page, or the bottom bar shakes. */
+  html{overflow-x:hidden;touch-action:pan-y pinch-zoom}
+  body{overflow-x:clip}
+  /* Same height in the page and when floating beside it: no margin may escape a screen. */
+  main>section:not([hidden]){display:flow-root}
+  main>section>h1:first-child{margin-top:0}
+  .sliding{will-change:transform}
+  .floating{position:fixed;margin:0;pointer-events:none}
 }
 </style></head>
 <body><main><header><a href="#home" id="brand">Journal AVF</a><span class="tag">Hors ligne</span></header>
@@ -375,6 +383,7 @@ function offerUndo(before,refresh){
   });
 }
 function show(id){
+  endSlide(); // Never leave two screens side by side.
   if(id!=='settings'){cancelRestore();clearPass();closeRaw();$('restoreFile').value=''}
   if(id!=='report'&&!$('report').hidden)resetSharing();
   for(const name of ['home','edit','report','settings','dates','meds']) $(name).hidden=name!==id;
@@ -569,7 +578,9 @@ $('next').onclick=()=>{monthStart=moveMonth(1);calendar()};
 $('today').onclick=()=>pickDay(day(Date.now()));
 $('all').onclick=()=>{filterDay='';historyList()};
 function home(){
-  show('home');
+  show('home');renderHome();resetCalendar();
+}
+function renderHome(){
   if(blocked){
     $('rescue-notice').hidden=false;
     $('home').querySelector('.hero').hidden=true;
@@ -592,6 +603,9 @@ function home(){
   $('capacity').textContent=near?'Journal presque plein : '+counter.format(near[1])+' '+near[0]+' sur '+counter.format(near[2])+'. Exporte une sauvegarde chiffrée.':'';
   const sorted=[...records].sort((a,b)=>b.start-a.start);
   dashboard(sorted,active);tick();
+}
+function resetCalendar(){
+  if(blocked)return;
   $('calm-date').max=day(Date.now());if(!$('calm-date').value||$('calm-date').value>$('calm-date').max)$('calm-date').value=$('calm-date').max;
   monthStart=$('calm-date').value.slice(0,7)+'-01';
   filterDay='';
@@ -735,25 +749,118 @@ const swipeTabs=['follow','agenda','therapy','consult','prefs'];
 const swipeLocked=()=>drafting()||!$('restore-panel').hidden||!$('raw-view').hidden||
   !!($('pass').value||$('pass-again').value||$('restoreFile').value)||
   (!$('meds').hidden&&!!$('fav-name').value)||!!$('consent').querySelector(':checked');
-let swipe=null;
-function swipeTo(step){
-  const at=swipeTabs.findIndex(id=>$(id).hasAttribute('aria-current')),button=$(swipeTabs[at+step]);
-  if(at<0||!button||button.disabled||swipeLocked())return false;
-  button.click();
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
-    $(button.getAttribute('aria-controls')).animate([{opacity:.5,transform:'translateX('+18*step+'px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
-  return true;
+// Fills a screen without showing it, so that it can also appear beside the current one.
+const drawPage={home:renderHome,dates(){renderDay();historyList()},meds:renderMeds,report(){range(7);selectTab('stats')},settings(){}};
+function openPage(id){show(id);drawPage[id]()}
+const pageHeader=document.querySelector('header');
+// swipe: the finger. slide: the screens being moved, until they are at rest.
+let swipe=null,slide=null;
+function float(el,top,box){
+  el.classList.add('floating');
+  Object.assign(el.style,{top:top+'px',left:box.left+'px',width:box.width+'px'});
 }
+function unfloat(el){
+  el.classList.remove('floating','sliding');
+  for(const key of ['top','left','width','transform'])el.style[key]='';
+}
+// Put everything back in the page at once. The current screen stays, the other one is hidden.
+function endSlide(){
+  const s=slide;slide=null;
+  if(!s)return;
+  for(const a of s.moves)a.cancel();
+  for(const el of [s.page,s.next,pageHeader])if(el)unfloat(el);
+  s.copy?.remove();
+  if(s.other)s.other.hidden=true;
+  s.after?.();
+}
+function beginSlide(step){
+  endSlide();
+  const at=swipeTabs.findIndex(id=>$(id).hasAttribute('aria-current'));
+  if(at<0)return;
+  const pageOf=id=>$($(id).getAttribute('aria-controls')),page=pageOf(swipeTabs[at]),target=swipeTabs[at+step];
+  const next=target&&!$(target).disabled?pageOf(target):null;
+  const box=page.getBoundingClientRect(),scrolled=window.scrollY>0;
+  const s=slide={step,page,next,other:next,copy:null,box,scrolled,width:innerWidth,moves:[],dx:0};
+  if(next){
+    float(next,box.top+window.scrollY,box);next.hidden=false;drawPage[next.id]();
+    // Every screen opens at its top: when the header is scrolled away, the next screen brings one.
+    if(scrolled){
+      s.copy=pageHeader.cloneNode(true);s.copy.inert=true;
+      for(const el of s.copy.querySelectorAll('[id]'))el.removeAttribute('id');
+      float(s.copy,pageHeader.getBoundingClientRect().top+window.scrollY,box);
+      page.parentNode.insertBefore(s.copy,$('bottom'));
+    }
+  }
+  s.leaving=[page,scrolled&&pageHeader].filter(Boolean);
+  s.entering=[next,s.copy].filter(Boolean);
+  for(const el of [...s.leaving,...s.entering])el.classList.add('sliding');
+}
+function moveSlide(dx){
+  const s=slide;
+  s.dx=s.next?Math.max(-s.width,Math.min(s.width,dx)):dx*.2;
+  for(const el of s.leaving)el.style.transform='translateX('+s.dx+'px)';
+  for(const el of s.entering)el.style.transform='translateX('+(s.dx+s.step*s.width)+'px)';
+}
+function settleSlide(go,speed=0){
+  const s=slide;
+  if(!s)return;
+  const {dx,page,next,step,width}=s;
+  if(go){
+    // The new screen is the real one from now on. The old one only finishes its way out.
+    const top=page.getBoundingClientRect().top,headerTop=pageHeader.getBoundingClientRect().top;
+    slide=null;
+    for(const el of [page,next,pageHeader])unfloat(el);
+    show(next.id);
+    page.hidden=false;float(page,top,s.box);
+    if(s.copy)s.copy.style.top=headerTop+'px';
+    s.other=page;s.leaving=[page,s.copy].filter(Boolean);s.entering=[next,s.copy&&pageHeader].filter(Boolean);
+    // Going home resets the calendar: not while it is still visible.
+    if(next===$('home'))s.after=resetCalendar;
+    slide=s;
+  }
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){endSlide();return}
+  const end=go?-step*width:0,left=Math.abs(end-dx);
+  const timing={duration:Math.max(140,Math.min(280,left/Math.max(speed,.1)*1.6)),easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'};
+  const run=(els,shift)=>{for(const el of els){
+    el.classList.add('sliding');
+    s.moves.push(el.animate([{transform:'translateX('+(dx+shift)+'px)'},{transform:'translateX('+(end+shift)+'px)'}],timing));
+  }};
+  run(s.leaving,0);run(s.entering,step*width);
+  s.moves[0].onfinish=()=>{if(slide===s)endSlide()};
+}
+const zoomed=()=>(window.visualViewport?.scale??1)>1.01;
+// A zoomed page must still move sideways.
+window.visualViewport?.addEventListener('resize',()=>{document.documentElement.style.touchAction=zoomed()?'auto':''});
 document.addEventListener('touchstart',e=>{
+  if(swipe?.on)settleSlide(false);
   const t=e.touches[0];
-  swipe=e.touches.length===1&&!e.target.closest?.('input,textarea,select,#feedback')?{x:t.clientX,y:t.clientY,at:e.timeStamp}:null;
+  swipe=e.touches.length===1&&!e.target.closest?.('input,textarea,#feedback')?{x:t.clientX,y:t.clientY,at:e.timeStamp,last:t.clientX,speed:0}:null;
 },{passive:true});
-document.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+document.addEventListener('touchmove',e=>{
+  const s=swipe;
+  if(!s)return;
+  const t=e.touches[0];
+  if(!s.on){
+    const dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(Math.hypot(dx,dy)<10)return;
+    if(Math.abs(dx)<=1.5*Math.abs(dy)||zoomed()||String(getSelection())||swipeLocked()){swipe=null;return}
+    // Start from rest, without jumping by the distance used to recognise the gesture.
+    s.on=true;s.x+=Math.sign(dx)*10;beginSlide(dx<0?1:-1);
+  }
+  // The screen changed under the finger, for example from a widget.
+  if(!slide){swipe=null;return}
+  const dx=t.clientX-s.x,passed=e.timeStamp-s.at;
+  if(passed>0){s.speed=.7*(t.clientX-s.last)/passed+.3*s.speed;s.last=t.clientX;s.at=e.timeStamp}
+  if(dx&&(dx<0?1:-1)!==slide.step)beginSlide(-slide.step);
+  moveSlide(dx);
+},{passive:true});
+document.addEventListener('touchcancel',()=>{if(swipe?.on)settleSlide(false);swipe=null},{passive:true});
 document.addEventListener('touchend',e=>{
-  const from=swipe,t=e.changedTouches[0];swipe=null;
-  if(!from||e.touches.length||e.timeStamp-from.at>700||(window.visualViewport?.scale??1)>1.01||String(getSelection()))return;
-  const dx=t.clientX-from.x,dy=t.clientY-from.y;
-  if(Math.abs(dx)>=60&&Math.abs(dx)>2*Math.abs(dy))swipeTo(dx<0?1:-1);
+  const s=swipe;swipe=null;
+  if(!s?.on||!slide)return;
+  // Positive towards the next screen. A finger that stopped before lifting has no speed.
+  const speed=e.timeStamp-s.at>80?0:-s.speed*slide.step,done=-slide.dx*slide.step;
+  settleSlide(!!slide.next&&speed>-.3&&(done>slide.width*.35||done>20&&speed>.3),Math.abs(speed));
 },{passive:true});
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
@@ -852,7 +959,7 @@ function selectTab(name){
   report();
 }
 for(const name of ['stats','visits','pdf'])$(name+'-tab').onclick=()=>{if(mode!==name)selectTab(name)};
-$('consult').onclick=()=>{show('report');range(7);selectTab('stats')};
+$('consult').onclick=()=>openPage('report');
 function renderBook(){
   $('visit-list').hidden=false;
   $('visit-form').hidden=true;$('new-visit').hidden=false;
@@ -1024,7 +1131,7 @@ $('print').onclick=()=>{
   if(mode!=='pdf'||$('print').disabled)return;
   if(window.JournalAndroid)window.JournalAndroid.print();else window.print();
 };
-$('prefs').onclick=()=>show('settings');
+$('prefs').onclick=()=>openPage('settings');
 $('rescue-link').onclick=()=>$('prefs').click();
 let hideTimer;
 function conceal(){
@@ -1291,7 +1398,7 @@ $('reset-filter').onclick=()=>{
   for(const id of ['query','side-filter','min-pain'])$(id).value='';
   $('all').click();
 };
-$('agenda').onclick=()=>{show('dates');renderDay();historyList()};
+$('agenda').onclick=()=>openPage('dates');
 function tick(){
   if($('home').hidden)return;
   const r=current();
@@ -1597,7 +1704,7 @@ function editDose(d=null,favorite=null,link=''){
   for(const k of ['amount','unit','outcome','delay'])$(k).value=d?.[k]??'';
   window.scrollTo(0,0);
 }
-$('therapy').onclick=()=>{show('meds');renderMeds()};
+$('therapy').onclick=()=>openPage('meds');
 $('quick-dose').onclick=()=>{$('therapy').click();editDose(null,null,current()?.id||'')};
 $('new-dose').onclick=()=>editDose();
 $('cancel-dose').onclick=renderMeds;

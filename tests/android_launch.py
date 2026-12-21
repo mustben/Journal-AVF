@@ -196,6 +196,10 @@ def main():
             drag(.2, .8, 'home')
             drag(.8, .2, 'dates', slope=.08)  # a thumb never moves perfectly straight
             drag(.2, .8, 'home', slope=-.08)
+            # Slow and short: the screen follows the finger, then comes back.
+            adb('shell', 'input', 'swipe', *(str(int(v)) for v in (width*.5, height*.4, width*.35, height*.4, 900)))
+            time.sleep(.5)
+            assert evaluate(ws, "!slide && !document.getElementById('home').hidden && document.getElementById('dates').hidden"), 'Abandoned swipe changed the screen'
             try:
                 adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
                 adb('shell', 'settings', 'put', 'system', 'user_rotation', '1')
