@@ -21,7 +21,7 @@
 - Émulateur jetable Android 14, mode avion : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi.
 - Même émulateur, dossier des préférences rendu non inscriptible : échec signalé correctement, journal intact, enregistrement de nouveau possible ensuite et conservé après redémarrage.
 - Défauts mineurs : `verifyDetails()` réussi dans Edge ; il échoue si l’une des quatre corrections est retirée. Suite Android ci-dessus relancée avec `--details` sur l’APK final : réussie.
-- Non testés : téléphone réel, appui réel sur le widget pendant une saisie.
+- Téléphone réel, essai manuel de l’utilisateur sur l’APK final : un appui sur le widget « Crise en cours » pendant une saisie conserve la fiche, démarre la crise, et **Annuler** la retire.
 
 ### Vérifications du 21 décembre 2026 (widget de crise)
 
@@ -29,7 +29,7 @@
 - `tools/build_android.py` : APK construit, signature v2/v3 vérifiée.
 - Émulateur jetable Android 14 (`google_apis`), mode avion, données fictives : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi, dont le lancement réel de `CrisisStart` via `adb root`.
 - Sur le même émulateur : widget posé depuis le sélecteur du lanceur. Un vrai appui app fermée démarre la crise avec le message et **Annuler**. Un second appui, app en arrière-plan, affiche « Crise déjà en cours. » sans rien modifier.
-- Non testés : téléphone réel, TalkBack sur le widget, autres lanceurs que celui de l’émulateur.
+- Non testés : TalkBack sur le widget, autres lanceurs que ceux de l’émulateur et du téléphone de l’utilisateur.
 
 - Réglages affiche le numéro de version en bas de l’écran (« Journal AVF · version 0.8.0 »). La construction Android s’arrête si ce texte ne correspond pas au `versionName` du manifeste.
 
