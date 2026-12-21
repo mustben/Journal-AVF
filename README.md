@@ -2,7 +2,7 @@
 
 Journal personnel hors ligne pour noter des crises d’algie vasculaire de la face et préparer une consultation. Il ne pose pas de diagnostic et ne propose pas de traitement.
 
-**Version de référence [v0.8.0](https://github.com/mustben/Journal-AVF/tree/v0.8.0)** sur `main`. La version précédente reste disponible au tag `v0.7.1`.
+**Version de référence [v0.9.0](https://github.com/mustben/Journal-AVF/tree/v0.9.0)** sur `main`. La version précédente reste disponible au tag `v0.8.0`.
 
 - [Feuille de route — priorités, tâches restantes et nouvelles idées](ROADMAP.md)
 - [Historique des versions](CHANGELOG.md)
@@ -10,9 +10,12 @@ Journal personnel hors ligne pour noter des crises d’algie vasculaire de la fa
 - [Architecture, compilation et tests](docs/DEVELOPPEMENT.md)
 - [Préparer une publication GitHub](docs/GITHUB.md)
 
-## Installer la version 0.8.0
+## Installer la version 0.9.0
 
-Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.8.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer `dist/Journal-AVF-v0.9.0.apk` par-dessus l’ancienne version. Une sauvegarde qui contient des rendez-vous nécessite la 0.6.0 ou une version ultérieure.
+
+- **Widget « Crise en cours »** — Un appui sur « ＋ Crise » ouvre l’app et lance le chrono. « Annuler » retire un début lancé par erreur et rétablit la déclaration « aucune crise » du jour.
+- **Saisie en cours** — Un appui sur un widget ne ferme plus la fiche, la prise ou le rendez-vous en cours de saisie. Enregistre-les avant de quitter l’écran.
 
 - **Historique** — Calendrier et Prises affichent 30 fiches à la fois. « Afficher plus » ajoute les 30 suivantes. La recherche, les filtres et les statistiques portent toujours sur tout le journal.
 - **Limites du journal** — Suivi prévient à partir de 90 % d’une limite (10 000 crises, 20 000 prises, favoris ou jours sans crise, 10 000 rendez-vous). Une fois la limite atteinte, un message l’indique et le journal n’est pas modifié.
@@ -42,7 +45,7 @@ Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer 
 
 Sur l’accueil, **Crise en cours** note le début. **Terminer la crise** note la fin et ouvre la fiche. Une crise passée ou incomplète peut également être saisie. Dans **Analyse → PDF**, choisir la période puis **Imprimer / enregistrer en PDF**. L’impression dépend du service système.
 
-Après quatre heures, un changement de date locale ou un recul de l’horloge avant le début enregistré, **Terminer la crise** ouvre la fiche sans fixer de fin. Saisir une fin ou cocher **Clôturer sans heure de fin** puis enregistrer. Revenir au journal laisse la crise ouverte. Ce seuil est une précaution de saisie.
+Après quatre heures, un passage à minuit dans le fuseau du début de la crise ou un recul de l’horloge avant le début enregistré, **Terminer la crise** ouvre la fiche sans fixer de fin. Saisir une fin ou cocher **Clôturer sans heure de fin** puis enregistrer. Revenir au journal laisse la crise ouverte. Ce seuil est une précaution de saisie.
 
 Dans **Calendrier**, toucher un jour pour filtrer les fiches, puis **Tout afficher** pour retrouver l’historique complet. Les journées sont classées selon la date locale de début. **Statistiques par période** propose 7, 30, 90, 180 ou 365 jours, aujourd’hui inclus, et deux dates personnalisables. La durée cumulée additionne les durées connues des crises commencées dans la période. Les plages horaires se répartissent entre [6 h, 22 h[ et [22 h, 6 h[. Ces indicateurs supplémentaires restent à l’écran.
 
@@ -59,7 +62,7 @@ Pour ajouter un **widget Android**, appuyer longuement sur une zone vide de l’
 
 Les widgets ne lisent ni n’affichent aucune donnée. C’est l’app, une fois ouverte, qui enregistre le début de la crise.
 
-La version 0.8.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
+La version 0.9.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 
 ## Données et sauvegardes
 

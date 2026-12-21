@@ -1,22 +1,22 @@
 # Journal AVF — Feuille de route
 
-**Version publiée [v0.8.0](https://github.com/mustben/Journal-AVF/tree/v0.8.0)** · Mise à jour le 17 décembre 2026
+**Version de référence [v0.9.0](https://github.com/mustben/Journal-AVF/tree/v0.9.0)** · Mise à jour le 21 décembre 2026
 
 La prochaine priorité est de garder le journal rapide et facile à utiliser avec plusieurs années de données. Les versions ci-dessous sont des objectifs proposés. Leur contenu peut évoluer avec les retours d’utilisation et les tests.
 
 | Étape | Objectif |
 | --- | --- |
-| [v0.8.1](#v081) | Garder une saisie rapide et fiable avec plusieurs années de données |
-| [v0.9.0](#v090) | Simplifier la maintenance et automatiser les tests |
-| [v0.10.0](#v0100) | Enrichir le suivi et la préparation des consultations |
+| [v0.9.1](#v091) | Garder une saisie rapide et fiable avec plusieurs années de données |
+| [v0.10.0](#v0100) | Simplifier la maintenance et automatiser les tests |
+| [v0.11.0](#v0110) | Enrichir le suivi et la préparation des consultations |
 | [v1.0.0](#v100) | Valider la stabilité et préparer la distribution |
 
 **[Ajouter une idée](#idees)** · [Versions livrées](CHANGELOG.md) · [Guide de développement et de test](docs/DEVELOPPEMENT.md)
 
-<a id="v081"></a>
-## v0.8.1 — Performances et fiabilité (suite)
+<a id="v091"></a>
+## v0.9.1 — Performances et fiabilité (suite)
 
-La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. Les tâches suivantes restent à faire.
+La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. La v0.9.0 a livré le widget « Crise en cours », des corrections et le numéro de version dans Réglages. Les tâches suivantes restent à faire.
 
 - [ ] Vérifier « Afficher plus » avec TalkBack actif sur un appareil de test.
 - [ ] Décider s’il faut relever la limite de 10 000 crises, avec une migration lisible.
@@ -28,11 +28,10 @@ La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. 
 - [ ] Séparer les symptômes des notes libres dans les nouvelles fiches et le PDF. Préserver le texte des anciennes fiches en cas d’ambiguïté.
 - [ ] Vérifier les confirmations sur Android et utiliser des dialogues natifs identifiés « Journal AVF ».
 - [ ] Aligner les libellés accessibles sur les tags et les dates visibles, puis corriger la hiérarchie des titres.
-- [x] Afficher le numéro de version dans Réglages. *Validé sur émulateur Android le 17 décembre 2026.*
 - [ ] Harmoniser les indicateurs de durée ou expliquer clairement la différence entre moyenne et médiane.
 
-<a id="v090"></a>
-## v0.9.0 — Maintenance et automatisation
+<a id="v0100"></a>
+## v0.10.0 — Maintenance et automatisation
 
 - [ ] Séparer HTML, CSS et JavaScript en sources lisibles, puis assembler une application autonome fonctionnant hors ligne.
 - [ ] Retirer les styles inutilisés et isoler les calculs de dates, de fusion et de statistiques pour les tester séparément.
@@ -46,8 +45,8 @@ La v0.8.0 a livré l’historique par lots de 30 et le signalement des limites. 
 - [ ] Préparer la cible Android 35, l’affichage bord à bord et les couleurs des barres système dans chaque thème.
 - [ ] Restreindre les scripts autorisés par la WebView et tester l’affichage des textes importés comme texte simple.
 
-<a id="v0100"></a>
-## v0.10.0 — Suivi et consultations
+<a id="v0110"></a>
+## v0.11.0 — Suivi et consultations
 
 - [ ] Déclarer le début et la fin des épisodes de crises et comparer les périodes renseignées.
 - [ ] Noter et filtrer les facteurs associés déclarés sans en déduire de causalité.
