@@ -6,6 +6,8 @@
 
 - Nouveau widget Android **Journal AVF · Crise en cours** (« ＋ Crise »). Un appui ouvre l’app et lance le chrono à l’heure de l’appui. Si une crise est déjà en cours, l’app s’ouvre dessus sans rien modifier. Un bouton **Annuler** retire le début. Le widget existant ne change pas. Les widgets ne lisent ni n’affichent aucune donnée ; seule l’app enregistre. Aucune permission ajoutée, format de stockage inchangé.
 - Le début passe par une activité invisible non exportée : une autre app ne peut pas créer de crise dans le journal.
+- Glisser le doigt vers la gauche ou la droite passe d’un écran à l’autre, dans l’ordre de la barre du bas. Le geste est ignoré pendant une saisie, une restauration ou un choix de partage, pour ne rien perdre.
+- Android : l’app reste en mode portrait.
 - Réglages affiche le numéro de version en bas de l’écran. La construction Android s’arrête si ce texte ne correspond pas au `versionName` du manifeste.
 
 ### Corrections
@@ -21,14 +23,16 @@
 ### Tests et documentation
 
 - Nouveau scénario `tests/details.js`, lancé par `tests/android_launch.py --details`.
+- Nouveau scénario `tests/navigation.js`, lancé par `tests/android_launch.py --navigation`.
 - Feuille de route : le chantier de maintenance prévu en 0.9.0 passe en 0.10.0.
 
 ### Vérifications de la version 0.9.0 (21 décembre 2026)
 
 - `tools/build_android.py` : APK 0.9.0 (`versionCode` 11) construit, aucune permission, même certificat de signature que la 0.8.0.
-- Edge sans interface, stockage de recette, données fictives : `verifyWidget()`, `verifyDetails()` et `verifyHistory()` réussis.
-- Deux émulateurs jetables Android 14, mode avion, mise à jour par-dessus la 0.8.0 : `tests/android_launch.py` réussi avec `--v7 --v6 --v5 --v4` sur l’un et `--critical --history --details --v3 --widget-crisis` sur l’autre. Le numéro affiché correspond à la version installée.
-- Non testés : installation de cet APK sur téléphone, TalkBack. L’essai sur téléphone ci-dessous portait sur le même code, avant le changement de numéro.
+- Edge sans interface, stockage de recette, données fictives : `verifyWidget()`, `verifyDetails()`, `verifyHistory()` et `verifyNavigation()` réussis.
+- Deux émulateurs jetables Android 14, mode avion, mise à jour par-dessus la 0.8.0 : `tests/android_launch.py` réussi avec `--v7 --v6 --v5 --v4` sur l’un et `--critical --history --details --navigation --v3 --widget-crisis` sur l’autre. De vrais glissements, droits et légèrement en biais, changent d’écran ; l’app reste en portrait après une rotation. Le numéro affiché correspond à la version installée.
+- Téléphone réel : une première construction de la 0.9.0, sans les glissements ni le mode portrait, a été installée et validée par l’utilisateur.
+- Non testés : glissements et mode portrait sur téléphone, TalkBack.
 
 ### Vérifications du 21 décembre 2026 (corrections après relecture)
 

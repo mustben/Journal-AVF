@@ -36,6 +36,7 @@ def main():
     p.add_argument('--critical', action='store_true', help='Exercise 0.7.1 safeguards with synthetic data.')
     p.add_argument('--history', action='store_true', help='Check history batches of 30 and journal limits.')
     p.add_argument('--details', action='store_true', help='Check dose duplicates, archived pins, restore choices, travel and drafts kept by widgets.')
+    p.add_argument('--navigation', action='store_true', help='Check swipes between screens and the portrait lock.')
     p.add_argument('--widget-crisis', action='store_true', help='Check the “Crise en cours” widget (uses adb root when available).')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
@@ -179,6 +180,31 @@ def main():
         adb('shell', 'am', 'force-stop', pkg)
         launch('Terminer la crise')
         print('Dose duplicates, archived pins, restore choice, travel and drafts kept by widgets verified', flush=True)
+    if args.navigation:
+        def verify_navigation(ws):
+            script = Path(__file__).with_name('navigation.js').read_text(encoding='utf-8')
+            assert evaluate(ws, script + '\nverifyNavigation()')
+            width, height = map(int, re.search(r'(\d+)x(\d+)', adb('shell', 'wm', 'size').splitlines()[-1]).groups())
+            def drag(start, end, shown, slope=0):
+                adb('shell', 'input', 'swipe', *(str(int(v)) for v in (width*start, height*.4, width*end, height*(.4+slope), 200)))
+                time.sleep(.5)
+                assert evaluate(ws, f"!document.getElementById('{shown}').hidden"), f'Swipe did not show {shown}'
+            evaluate(ws, "home()")
+            drag(.8, .2, 'dates')
+            drag(.8, .2, 'meds')
+            drag(.2, .8, 'dates')
+            drag(.2, .8, 'home')
+            drag(.8, .2, 'dates', slope=.08)  # a thumb never moves perfectly straight
+            drag(.2, .8, 'home', slope=-.08)
+            try:
+                adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0')
+                adb('shell', 'settings', 'put', 'system', 'user_rotation', '1')
+                time.sleep(2)
+                assert evaluate(ws, 'innerHeight > innerWidth'), 'The app followed the landscape rotation'
+            finally:
+                adb('shell', 'settings', 'put', 'system', 'user_rotation', '0')
+        launch('Terminer la crise', verify_navigation)
+        print('Swipes between screens and portrait lock verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):

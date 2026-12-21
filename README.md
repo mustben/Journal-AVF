@@ -17,6 +17,8 @@ Faire une sauvegarde chiffrée avant la mise à jour et la conserver. Installer 
 - **Widget « Crise en cours »** — Un appui sur « ＋ Crise » ouvre l’app et lance le chrono. « Annuler » retire un début lancé par erreur et rétablit la déclaration « aucune crise » du jour.
 - **Saisie en cours** — Un appui sur un widget ne ferme plus la fiche, la prise ou le rendez-vous en cours de saisie. Enregistre-les avant de quitter l’écran.
 
+- **Navigation** — Glisse le doigt vers la gauche ou la droite pour changer d’écran : Suivi, Calendrier, Prises, Analyse, Réglages. Pendant une saisie, une restauration ou un choix de partage, utilise les boutons. Sur Android, l’app reste en mode portrait.
+
 - **Historique** — Calendrier et Prises affichent 30 fiches à la fois. « Afficher plus » ajoute les 30 suivantes. La recherche, les filtres et les statistiques portent toujours sur tout le journal.
 - **Limites du journal** — Suivi prévient à partir de 90 % d’une limite (10 000 crises, 20 000 prises, favoris ou jours sans crise, 10 000 rendez-vous). Une fois la limite atteinte, un message l’indique et le journal n’est pas modifié.
 

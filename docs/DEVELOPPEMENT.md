@@ -49,7 +49,7 @@ Le journal accepte 33 000 000 unités UTF-16. La limite du fichier couvre le pir
 - Android : installer la dépendance Python `websockets` dans l’environnement de test. Utiliser uniquement un **émulateur jetable**, qui sera vidé pour ce paquet. Consulter `python tests/android_launch.py --help`. Exemple :
 
 ```text
-python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --details --v3 --widget-crisis
+python tests/android_launch.py --adb <adb> --serial emulator-5554 --apk dist/Journal-AVF.apk --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --details --navigation --v3 --widget-crisis
 ```
 
   Pour la 0.3 : vérifier aussi dans le lanceur que le widget est ajoutable et cliquable. Dans l’aperçu Android, choisir **Enregistrer au format PDF**, puis ouvrir le fichier réellement généré : première page A4, annexe distincte si demandée, aucun contenu caché réintroduit, notes longues complètes. Ne pas confondre réussite Chromium et validation Android.
@@ -67,5 +67,7 @@ Le scénario `--critical` charge `tests/critical.js` et remplace temporairement 
 Le scénario `--history` charge `tests/history.js` dans la WebView jetable, vérifie les lots de 30, l’avertissement à 90 % et le refus au-delà de 10 000 crises, puis rétablit le journal fictif initial et vérifie un redémarrage. Contrôler séparément « Afficher plus » avec TalkBack.
 
 Le scénario `--details` charge `tests/details.js` et `tests/widget.js` dans la WebView jetable. Il vérifie les doublons de prises, l’épingle des favoris archivés, le choix de la crise à garder lors d’une restauration, la clôture en voyage et la conservation des saisies par les widgets, puis rétablit le journal fictif initial.
+
+Le scénario `--navigation` charge `tests/navigation.js`, fait de vrais glissements avec `adb` et vérifie que l’app reste en portrait quand l’écran tourne. Le geste passe par les boutons de la barre du bas. Compléter `swipeLocked` si un nouvel écran contient une saisie ou un choix qui serait perdu en le quittant.
 
 Le scénario `--widget-crisis` vérifie que le widget « Crise en cours » est enregistré et qu’une intention `START_CRISIS` venue de l’extérieur ne crée aucune crise. Il vérifie aussi que l’activité `CrisisStart` n’est pas exportée. Avec `adb root` (images `google_apis`), il lance `CrisisStart` pour contrôler le début, le second appui, l’annulation et le redémarrage ; sinon il appelle `startFromWidget` dans la WebView. `tests/widget.js` (`verifyWidget()`) couvre la même logique dans Chromium avec le stockage de recette.

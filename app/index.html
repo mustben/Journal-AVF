@@ -729,6 +729,32 @@ window.startFromWidget=async tapped=>{
     return true;
   }finally{savingQuick=false}
 };
+// Swipe between the five main screens, in the order of the bottom bar.
+const swipeTabs=['follow','agenda','therapy','consult','prefs'];
+// Leaving these states would lose input or choices: only an explicit tap may do it.
+const swipeLocked=()=>drafting()||!$('restore-panel').hidden||!$('raw-view').hidden||
+  !!($('pass').value||$('pass-again').value||$('restoreFile').value)||
+  (!$('meds').hidden&&!!$('fav-name').value)||!!$('consent').querySelector(':checked');
+let swipe=null;
+function swipeTo(step){
+  const at=swipeTabs.findIndex(id=>$(id).hasAttribute('aria-current')),button=$(swipeTabs[at+step]);
+  if(at<0||!button||button.disabled||swipeLocked())return false;
+  button.click();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    $(button.getAttribute('aria-controls')).animate([{opacity:.5,transform:'translateX('+18*step+'px)'},{opacity:1,transform:'none'}],{duration:160,easing:'ease-out'});
+  return true;
+}
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  swipe=e.touches.length===1&&!e.target.closest?.('input,textarea,select,#feedback')?{x:t.clientX,y:t.clientY,at:e.timeStamp}:null;
+},{passive:true});
+document.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+document.addEventListener('touchend',e=>{
+  const from=swipe,t=e.changedTouches[0];swipe=null;
+  if(!from||e.touches.length||e.timeStamp-from.at>700||(window.visualViewport?.scale??1)>1.01||String(getSelection()))return;
+  const dx=t.clientX-from.x,dy=t.clientY-from.y;
+  if(Math.abs(dx)>=60&&Math.abs(dx)>2*Math.abs(dy))swipeTo(dx<0?1:-1);
+},{passive:true});
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
