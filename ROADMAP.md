@@ -88,4 +88,4 @@ Ajouter une ligne ici lorsqu’une idée n’a pas encore de version cible. Déc
 - [ ] Confirmer l’identité Git et l’adresse GitHub de contribution pour les prochains commits, sans réécrire les versions publiées.
 - [ ] Étudier des sauvegardes locales automatiques chiffrées avec plusieurs générations récupérables.
 
-**Principes permanents.** Préserver la saisie rapide, le fonctionnement hors ligne sans compte ni télémétrie et la lecture des sauvegardes antérieures. Le widget ne lit, n’affiche et n’écrit aucune donnée de santé. Un jour vide reste inconnu. Les statistiques sont descriptives. Le partage de l’annexe et des notes reste volontaire.
+**Principes permanents.** Préserver la saisie rapide, le fonctionnement hors ligne sans compte ni télémétrie et la lecture des sauvegardes antérieures. Les widgets ne lisent, n’affichent et n’écrivent aucune donnée de santé ; le widget de crise ouvre seulement l’app, qui enregistre le début. Un jour vide reste inconnu. Les statistiques sont descriptives. Le partage de l’annexe et des notes reste volontaire.

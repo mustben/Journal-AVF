@@ -52,7 +52,12 @@ Le suivi porte sur aujourd’hui et les six jours précédents, selon la date de
 
 Le PDF A4 affiche la médiane des durées et la moyenne des intensités à partir des seules fiches renseignées, ainsi que l’histogramme des heures de début. Les traitements, les notes et l’annexe sont désactivés par défaut et se partagent séparément.
 
-Pour ajouter le **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Le widget ouvre la saisie rapide ; il ne lit, n’affiche et n’enregistre aucune donnée.
+Pour ajouter un **widget Android**, appuyer longuement sur une zone vide de l’accueil, ouvrir **Widgets**, puis chercher **Journal AVF**. Deux widgets sont proposés :
+
+- **Journal AVF** ouvre la saisie rapide.
+- **Journal AVF · Crise en cours** (« ＋ Crise ») ouvre l’app et lance le chrono à l’heure de l’appui. Si une crise est déjà en cours, l’app s’ouvre dessus sans rien modifier. Un bouton **Annuler** permet de retirer un début enregistré par erreur.
+
+Les widgets ne lisent ni n’affichent aucune donnée. C’est l’app, une fois ouverte, qui enregistre le début de la crise.
 
 La version 0.8.0 lit les données et sauvegardes précédentes. Une sauvegarde qui contient des déclarations de jours calmes nécessite la version 0.3.0 ou ultérieure : ne pas désinstaller l’app pour revenir en arrière.
 

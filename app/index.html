@@ -459,14 +459,16 @@ async function commit(next,nextCalm=calmDays,meds=treatments,appointments=visits
   const full=capacities(next,nextCalm,meds,appointments).find(([,n,max])=>n>max);
   if(full){tell('Limite de '+counter.format(full[2])+' '+full[0]+' atteinte. Modification non enregistrée. Note l’information ailleurs et exporte une sauvegarde chiffrée.');return false}
   const expected=snapshot;
+  let attempted=false;
   const write=()=>{
+    attempted=true;
     if(readStored()!==expected){tell('Le journal a changé dans une autre fenêtre. Recharge cette page avant de réessayer.');return false}
     const clean=parseJournal(journalPayload(next,nextCalm,meds,appointments)),raw=JSON.stringify(journalPayload(clean.records,clean.calm,clean.meds,clean.appointments));
     if(raw.length>MAX_UNITS){tell('Limite du journal atteinte. Modification non enregistrée. Exporte une sauvegarde.');return false}
     writeStored(raw);records=clean.records;calmDays=clean.calm;treatments=clean.meds;visits=clean.appointments;snapshot=raw;return true;
   };
   try{
-    if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid)throw e;}}
+    if(navigator.locks){try{return await navigator.locks.request(storageKey,write)}catch(e){if(!window.JournalAndroid||attempted)throw e;}} // fall back only if the lock itself failed
     if(window.JournalAndroid)return write(); // a single native Activity owns this origin
     tell('Ouvre le journal dans une version récente de Chrome ou Edge pour enregistrer.');return false;
   }
@@ -688,7 +690,8 @@ $('start').onclick=async()=>{
   const r=current();if(r){
     const elapsed=Date.now()-r.start;
     if(elapsed>=0&&elapsed<3000){tell('Début enregistré. Attends trois secondes avant de terminer.');return}
-    if(elapsed<0||elapsed>=4*3600000||attackDay(r)!==day(Date.now())){
+    // Compare both days in the zone of the start, so that travel alone is not a new day.
+    if(elapsed<0||elapsed>=4*3600000||attackDay(r)!==wallInput(Date.now(),r.startOffset).slice(0,10)){
       openEdit(r);
       tell('Vérifie la fin de la crise. Indique une heure, coche la clôture sans heure ou reviens au journal pour la laisser en cours.');
       return;
@@ -701,7 +704,31 @@ $('start').onclick=async()=>{
 };
 $('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
 $('follow').onclick=home;
-window.openQuick=()=>{home();$(blocked?'rescue-link':'start').focus();};
+// A form with unsaved input. The widgets must not leave it.
+const drafting=()=>!$('edit').hidden||(!$('meds').hidden&&!$('dose-form').hidden)||
+  (!$('report').hidden&&mode==='visits'&&!$('visit-form').hidden);
+window.openQuick=()=>{
+  if(drafting()){tell('Saisie en cours conservée. Enregistre-la ou quitte la fiche pour revenir au journal.');return}
+  home();$(blocked?'rescue-link':'start').focus();
+};
+// Called by the Android "Crise en cours" widget with the time of the tap. The widget itself never reads or writes.
+window.startFromWidget=async tapped=>{
+  if(blocked||savingQuick){window.openQuick();return false}
+  if(current()){window.openQuick();tell('Crise déjà en cours.');return false}
+  savingQuick=true;
+  try{
+    const now=Date.now(),at=validTime(tapped)&&tapped<=now&&now-tapped<60000?tapped:now;
+    const r=create(at,true),calmBefore=calmDays;
+    if(!await commit([...records,r])){const reason=$('status').textContent;window.openQuick();tell(reason);return false}
+    window.openQuick();
+    const after=snapshot;
+    tell('Crise commencée depuis le widget.'+(drafting()?' Ta saisie en cours est conservée.':''),async()=>{
+      if(snapshot!==after){tell('Le journal a changé. Annulation impossible.');return}
+      if(await commit(records.filter(x=>x.id!==r.id),calmBefore)){if(!drafting())home();tell('Début de crise annulé.')}
+    });
+    return true;
+  }finally{savingQuick=false}
+};
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
@@ -1162,6 +1189,7 @@ function updateRestore(){
     'Déclarations écartées en présence d’une crise · '+removed.length).join('\n');
   const warning=$('restore-warning');
   const active=attacks.filter(r=>r.active);
+  const kept=active.length>1&&active.some(r=>r.id===pending.active)?pending.active:null;
   warning.replaceChildren();
   if(left)warning.textContent=left+' choix restant(s) avant confirmation.';
   if(!left&&active.length>1){
@@ -1169,15 +1197,16 @@ function updateRestore(){
     const select=element('select','');
     select.add(new Option('Choisir une crise',''));
     for(const r of active)select.add(new Option((current()?.id===r.id?'Téléphone':'Sauvegarde')+' · '+attackDate(r),r.id));
+    select.value=kept||'';
     select.onchange=()=>{
       pending.active=select.value;
       $('apply-restore').disabled=!select.value;
     };
     warning.append(select);
   }
-  pending.active=null;
+  pending.active=kept;
   pending.next=next;
-  $('apply-restore').disabled=!!left||active.length>1;
+  $('apply-restore').disabled=!!left||(active.length>1&&!kept);
 }
 $('conflicts').onchange=updateRestore;
 $('apply-restore').onclick=async()=>{
@@ -1289,7 +1318,7 @@ function addPinControls(row,item,pins){
     if(direction)pins.splice(index+direction,0,item.id);
     else if(index<0)pins.push(item.id);
     const order=new Map(pins.map((id,i)=>[id,i+1]));
-    const library=treatments.library.map(f=>f.kind===item.kind?{...f,pin:order.get(f.id)}:f);
+    const library=treatments.library.map(f=>f.kind===item.kind&&!f.archived?{...f,pin:order.get(f.id)}:f);
     if(await commit(records,calmDays,{...treatments,library}))renderMeds();
   }
   row.append(action(item.pin?'Détacher':'Épingler',()=>reorder(0)));
@@ -1448,7 +1477,8 @@ function draftCard(d,open){
 }
 function collectDoses(link){
   const result=treatments.doses.filter(d=>d.link!==link);
-  const added=new Set();
+  const slot=d=>drugKey(d)+'|'+Math.floor(d.at/60000);
+  const added=new Map(); // slot -> true while every dose in it was already there
   const original=new Map(treatments.doses.map(x=>[x.id,x]));
   for(const [i,d] of draftDoses.entries()){
     if(!d.name.trim()||!validTime(d.at)||(d.at>Date.now()&&d.at!==original.get(d.id)?.at)){
@@ -1458,11 +1488,10 @@ function collectDoses(link){
       tell('Vérifie le nom et l’heure de la prise. La date ne peut pas être future.');
       return null;
     }
-    const key=drugKey(d)+'|'+Math.floor(d.at/60000);
-    const old=original.get(d.id);
-    if(added.has(key)&&(!old||old.at!==d.at||!sameName(old,d))&&
+    const key=slot(d),old=original.get(d.id),kept=!!old&&slot(old)===key;
+    if(added.has(key)&&!(kept&&added.get(key))&&
       !confirm('Deux prises du même traitement ont la même heure. Enregistrer les deux ?'))return null;
-    added.add(key);
+    added.set(key,kept&&added.get(key)!==false);
     result.push({...d,name:d.name.trim(),amount:d.amount.trim(),unit:d.unit.trim(),link});
   }
   return result;

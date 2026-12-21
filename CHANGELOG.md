@@ -2,6 +2,35 @@
 
 ## [Non publié]
 
+- Nouveau widget Android **Journal AVF · Crise en cours** (« ＋ Crise »). Un appui ouvre l’app et lance le chrono à l’heure de l’appui. Si une crise est déjà en cours, l’app s’ouvre dessus sans rien modifier. Un bouton **Annuler** retire le début. Le widget existant ne change pas. Les widgets ne lisent ni n’affichent aucune donnée ; seule l’app enregistre. Aucune permission ajoutée, format de stockage inchangé.
+- Le début passe par une activité invisible non exportée : une autre app ne peut pas créer de crise dans le journal.
+
+- **Annuler** après un début lancé par le widget rétablit aussi la déclaration « aucune crise » du jour.
+- Un appui sur un widget conserve la fiche, la prise ou le rendez-vous en cours de saisie. Le widget « Crise en cours » enregistre quand même le début.
+- Android : après un échec d’écriture, l’app affiche « Impossible d’enregistrer » et peut enregistrer à nouveau dès que le stockage le permet. Auparavant, elle signalait à tort un changement dans une autre fenêtre et refusait tout jusqu’au redémarrage.
+
+- Fiche de crise : déplacer une prise à l’heure d’une autre prise du même traitement demande toujours confirmation. Un doublon déjà accepté ne redemande rien.
+- Réordonner ou épingler un favori ne retire plus l’épingle des favoris archivés du même type.
+- Restauration avec deux crises en cours : le choix de la crise à garder n’est plus effacé quand un autre choix change.
+- En voyage, le changement de fuseau ne compte plus comme un changement de jour : une crise courte se termine directement.
+- Nouveau scénario `tests/details.js`, lancé par `tests/android_launch.py --details`.
+
+### Vérifications du 21 décembre 2026 (corrections après relecture)
+
+- Edge sans interface, stockage de recette, données fictives : `verifyWidget()` complété (déclaration du jour rétablie, saisies conservées) et `verifyHistory()` réussis. Le nouveau `verifyWidget()` échoue sur l’ancien code, comme attendu.
+- Émulateur jetable Android 14, mode avion : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi.
+- Même émulateur, dossier des préférences rendu non inscriptible : échec signalé correctement, journal intact, enregistrement de nouveau possible ensuite et conservé après redémarrage.
+- Défauts mineurs : `verifyDetails()` réussi dans Edge ; il échoue si l’une des quatre corrections est retirée. Suite Android ci-dessus relancée avec `--details` sur l’APK final : réussie.
+- Téléphone réel, essai manuel de l’utilisateur sur l’APK final : un appui sur le widget « Crise en cours » pendant une saisie conserve la fiche, démarre la crise, et **Annuler** la retire.
+
+### Vérifications du 21 décembre 2026 (widget de crise)
+
+- Chromium (navigateur intégré), stockage de recette `journal-avf-smoke-only`, données fictives : `verifyWidget()` de `tests/widget.js` réussi (début à l’heure de l’appui, second appui sans effet, annulation, annulation refusée après modification, heure invalide ou trop ancienne, double appel, stockage bloqué).
+- `tools/build_android.py` : APK construit, signature v2/v3 vérifiée.
+- Émulateur jetable Android 14 (`google_apis`), mode avion, données fictives : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi, dont le lancement réel de `CrisisStart` via `adb root`.
+- Sur le même émulateur : widget posé depuis le sélecteur du lanceur. Un vrai appui app fermée démarre la crise avec le message et **Annuler**. Un second appui, app en arrière-plan, affiche « Crise déjà en cours. » sans rien modifier.
+- Non testés : TalkBack sur le widget, autres lanceurs que ceux de l’émulateur et du téléphone de l’utilisateur.
+
 - Réglages affiche le numéro de version en bas de l’écran (« Journal AVF · version 0.8.0 »). La construction Android s’arrête si ce texte ne correspond pas au `versionName` du manifeste.
 
 ### Vérifications du 17 décembre 2026

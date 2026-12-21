@@ -35,6 +35,8 @@ def main():
     p.add_argument('--v7', action='store_true', help='Exercise treatment tags with a 0.6.0 or newer source.')
     p.add_argument('--critical', action='store_true', help='Exercise 0.7.1 safeguards with synthetic data.')
     p.add_argument('--history', action='store_true', help='Check history batches of 30 and journal limits.')
+    p.add_argument('--details', action='store_true', help='Check dose duplicates, archived pins, restore choices, travel and drafts kept by widgets.')
+    p.add_argument('--widget-crisis', action='store_true', help='Check the “Crise en cours” widget (uses adb root when available).')
     args = p.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         p.error('Only use on a dedicated, disposable emulator.')
@@ -166,6 +168,17 @@ def main():
         adb('shell', 'am', 'force-stop', pkg)
         launch('Terminer la crise')
         print('History batches, 90 % warning and explicit limit verified', flush=True)
+    if args.details:
+        def verify_details(ws):
+            before = evaluate(ws, 'JournalAndroid.readJournal()')
+            for name, call in (('details.js', 'verifyDetails()'), ('widget.js', 'verifyWidget()')):
+                script = Path(__file__).with_name(name).read_text(encoding='utf-8')
+                assert evaluate(ws, script + '\n' + call)
+            assert evaluate(ws, 'JournalAndroid.writeJournal('+json.dumps(before)+')')
+        launch('Terminer la crise', verify_details)
+        adb('shell', 'am', 'force-stop', pkg)
+        launch('Terminer la crise')
+        print('Dose duplicates, archived pins, restore choice, travel and drafts kept by widgets verified', flush=True)
     if args.v3:
         assert f'{pkg}/{pkg}.JournalWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Widget not registered'
         def consult_and_widget(ws):
@@ -178,6 +191,66 @@ def main():
             evaluate(ws,"document.getElementById('pdf-tab').click(); document.getElementById('detail-toggle').click(); document.getElementById('print').click(); true")
         launch('Terminer la crise', consult_and_widget)
         print('Widget registered and shortcut tested; Android print preview requested', flush=True)
+    if args.widget_crisis:
+        assert f'{pkg}/{pkg}.CrisisWidget' in adb('shell', 'dumpsys', 'appwidget'), 'Crisis widget not registered'
+        main_activity, trampoline = pkg+'/'+pkg+'.MainActivity', pkg+'/'+pkg+'.CrisisStart'
+        def count(ws):
+            return evaluate(ws, "parseJournal(JSON.parse(JournalAndroid.readJournal())).records.length")
+        saved = []
+        def outside_app(ws):
+            saved.append(evaluate(ws, 'JournalAndroid.readJournal()'))
+            assert evaluate(ws, 'commit([])')
+            # Another app can reach the exported MainActivity, but not record a crisis through it.
+            adb('shell', 'am', 'start', '-W', '-a', 'local.journalavf.action.START_CRISIS', '-n', main_activity)
+            time.sleep(.8)
+            assert count(ws) == 0, 'An outside intent recorded a crisis'
+            assert evaluate(ws, "!document.getElementById('home').hidden && document.activeElement.id === 'start'")
+            denied = subprocess.run([args.adb, '-s', args.serial, 'shell', 'am', 'start', '-n', trampoline],
+                                    capture_output=True, encoding='utf-8', errors='replace', timeout=40)
+            assert count(ws) == 0 and ('Permission Denial' in denied.stdout + denied.stderr or 'not exported' in denied.stdout + denied.stderr), \
+                'The widget trampoline must not be exported'
+        launch('Terminer la crise', outside_app)
+        rooted = 'cannot run as root' not in subprocess.run([args.adb, '-s', args.serial, 'root'], capture_output=True,
+                                                             encoding='utf-8', errors='replace', timeout=40).stdout
+        if rooted:
+            adb('wait-for-device')
+            time.sleep(2)
+        def tap(ws):
+            if rooted:
+                adb('shell', 'am', 'start', '-W', '-n', trampoline)
+            else:
+                evaluate(ws, 'startFromWidget(Date.now())')
+            time.sleep(1.2)
+        def widget_start(ws):
+            evaluate(ws, "document.getElementById('consult').click()")
+            t0 = evaluate(ws, 'Date.now()')
+            tap(ws)
+            assert count(ws) == 1 and evaluate(ws, 'current() !== undefined'), 'Widget did not start a crisis'
+            assert abs(evaluate(ws, 'current().start') - t0) < 5000, 'Start time is not the time of the tap'
+            assert evaluate(ws, "!document.getElementById('home').hidden && !document.getElementById('undo').hidden")
+            before = evaluate(ws, 'JournalAndroid.readJournal()')
+            tap(ws)
+            assert evaluate(ws, 'JournalAndroid.readJournal()') == before, 'A second tap changed the journal'
+            assert evaluate(ws, "document.getElementById('status').textContent.includes('déjà en cours')")
+            assert evaluate(ws, "commit([])")
+            tap(ws)
+            assert count(ws) == 1
+            evaluate(ws, "document.getElementById('undo').click()")
+            time.sleep(.5)
+            assert count(ws) == 0, 'Undo did not remove the widget crisis'
+            tap(ws)
+            assert count(ws) == 1
+        launch('Crise en cours', widget_start)
+        adb('shell', 'am', 'force-stop', pkg)
+        def no_replay(ws):
+            time.sleep(1)
+            assert count(ws) == 1, 'Relaunch replayed the widget action'
+            assert evaluate(ws, 'JournalAndroid.writeJournal('+json.dumps(saved[0])+')')
+        launch('Terminer la crise', no_replay)
+        if rooted:
+            subprocess.run([args.adb, '-s', args.serial, 'unroot'], capture_output=True, timeout=40)
+        print('Crisis widget registered; outside intents refused; start, second tap, undo and relaunch verified'
+              + ('' if rooted else ' (trampoline not started: adb root unavailable)'), flush=True)
 
 
 if __name__ == '__main__':

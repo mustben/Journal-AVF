@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/start_crisis" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center" android:padding="8dp"
+    android:background="@drawable/widget_background" android:contentDescription="Démarrer une crise dans Journal AVF">
+    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/icon"
+        android:importantForAccessibility="no" android:layout_marginEnd="6dp"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="＋ Crise" android:textStyle="bold" android:textSize="15sp" android:textColor="#FFAE71"/>
+</LinearLayout>

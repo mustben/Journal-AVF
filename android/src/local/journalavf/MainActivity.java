@@ -2,6 +2,7 @@ package local.journalavf;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
@@ -125,9 +126,24 @@ public final class MainActivity extends Activity {
         if (pageReady) openFromWidget();
     }
 
+    static final String START_CRISIS = "local.journalavf.action.START_CRISIS";
+    // Set only by the non-exported CrisisStart; an intent from another app cannot set it.
+    private static long crisisTap;
+
+    static synchronized void requestCrisis(long at) { crisisTap = at; }
+
+    private static synchronized long takeCrisis() { long at = crisisTap; crisisTap = 0; return at; }
+
     private void openFromWidget() {
-        if (JournalWidget.OPEN.equals(getIntent().getAction())) {
-            getIntent().setAction(Intent.ACTION_MAIN);
+        String action = getIntent().getAction();
+        if (!JournalWidget.OPEN.equals(action) && !START_CRISIS.equals(action)) return;
+        getIntent().setAction(Intent.ACTION_MAIN);
+        long at = START_CRISIS.equals(action) ? takeCrisis() : 0;
+        long age = System.currentTimeMillis() - at;
+        if (at > 0 && age >= 0 && age < 60000) {
+            web.evaluateJavascript("if (typeof window.startFromWidget === 'function') window.startFromWidget(" + at + ");"
+                    + " else if (typeof window.openQuick === 'function') window.openQuick();", null);
+        } else {
             web.evaluateJavascript("if (typeof window.openQuick === 'function') window.openQuick();", null);
         }
     }
@@ -162,8 +178,14 @@ public final class MainActivity extends Activity {
             return getSharedPreferences("avf-journal", MODE_PRIVATE).getString("records", null);
         }
         @JavascriptInterface public boolean writeJournal(String json) {
-            return json != null && json.length() <= MAX_UNITS && getSharedPreferences("avf-journal", MODE_PRIVATE)
-                    .edit().putString("records", json).commit();
+            if (json == null || json.length() > MAX_UNITS) return false;
+            SharedPreferences prefs = getSharedPreferences("avf-journal", MODE_PRIVATE);
+            String previous = prefs.getString("records", null);
+            if (prefs.edit().putString("records", json).commit()) return true;
+            // commit() changes the in-memory copy even when the disk write fails.
+            // Put the previous journal back so that later reads match the disk.
+            prefs.edit().putString("records", previous).commit();
+            return false;
         }
         @JavascriptInterface public void saveBackup(String name, String data) {
             // The WebView bridge serializes calls on its own thread.
