@@ -2,6 +2,17 @@
 
 ## [Non publié]
 
+- Nouveau widget Android **Journal AVF · Crise en cours** (« ＋ Crise »). Un appui ouvre l’app et lance le chrono à l’heure de l’appui. Si une crise est déjà en cours, l’app s’ouvre dessus sans rien modifier. Un bouton **Annuler** retire le début. Le widget existant ne change pas. Les widgets ne lisent ni n’affichent aucune donnée ; seule l’app enregistre. Aucune permission ajoutée, format de stockage inchangé.
+- Le début passe par une activité invisible non exportée : une autre app ne peut pas créer de crise dans le journal.
+
+### Vérifications du 21 décembre 2026 (widget de crise)
+
+- Chromium (navigateur intégré), stockage de recette `journal-avf-smoke-only`, données fictives : `verifyWidget()` de `tests/widget.js` réussi (début à l’heure de l’appui, second appui sans effet, annulation, annulation refusée après modification, heure invalide ou trop ancienne, double appel, stockage bloqué).
+- `tools/build_android.py` : APK construit, signature v2/v3 vérifiée.
+- Émulateur jetable Android 14 (`google_apis`), mode avion, données fictives : `tests/android_launch.py --upgrade-from dist/Journal-AVF-v0.8.0.apk --critical --history --v7 --v6 --v5 --v4 --v3 --widget-crisis` réussi, dont le lancement réel de `CrisisStart` via `adb root`.
+- Sur le même émulateur : widget posé depuis le sélecteur du lanceur. Un vrai appui app fermée démarre la crise avec le message et **Annuler**. Un second appui, app en arrière-plan, affiche « Crise déjà en cours. » sans rien modifier.
+- Non testés : téléphone réel, TalkBack sur le widget, autres lanceurs que celui de l’émulateur.
+
 - Réglages affiche le numéro de version en bas de l’écran (« Journal AVF · version 0.8.0 »). La construction Android s’arrête si ce texte ne correspond pas au `versionName` du manifeste.
 
 ### Vérifications du 17 décembre 2026

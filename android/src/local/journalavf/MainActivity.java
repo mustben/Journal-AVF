@@ -125,9 +125,24 @@ public final class MainActivity extends Activity {
         if (pageReady) openFromWidget();
     }
 
+    static final String START_CRISIS = "local.journalavf.action.START_CRISIS";
+    // Set only by the non-exported CrisisStart; an intent from another app cannot set it.
+    private static long crisisTap;
+
+    static synchronized void requestCrisis(long at) { crisisTap = at; }
+
+    private static synchronized long takeCrisis() { long at = crisisTap; crisisTap = 0; return at; }
+
     private void openFromWidget() {
-        if (JournalWidget.OPEN.equals(getIntent().getAction())) {
-            getIntent().setAction(Intent.ACTION_MAIN);
+        String action = getIntent().getAction();
+        if (!JournalWidget.OPEN.equals(action) && !START_CRISIS.equals(action)) return;
+        getIntent().setAction(Intent.ACTION_MAIN);
+        long at = START_CRISIS.equals(action) ? takeCrisis() : 0;
+        long age = System.currentTimeMillis() - at;
+        if (at > 0 && age >= 0 && age < 60000) {
+            web.evaluateJavascript("if (typeof window.startFromWidget === 'function') window.startFromWidget(" + at + ");"
+                    + " else if (typeof window.openQuick === 'function') window.openQuick();", null);
+        } else {
             web.evaluateJavascript("if (typeof window.openQuick === 'function') window.openQuick();", null);
         }
     }

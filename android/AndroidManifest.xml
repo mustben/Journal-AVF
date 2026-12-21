@@ -9,5 +9,10 @@
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/journal_widget"/>
     </receiver>
+    <activity android:name=".CrisisStart" android:exported="false" android:noHistory="true" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+    <receiver android:name=".CrisisWidget" android:exported="false" android:label="Journal AVF · Crise en cours">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/crisis_widget"/>
+    </receiver>
   </application>
 </manifest>

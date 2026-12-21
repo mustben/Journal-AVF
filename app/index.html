@@ -702,6 +702,24 @@ $('start').onclick=async()=>{
 $('brand').onclick=e=>{e.preventDefault();home()};for(const b of document.querySelectorAll('[data-home]')) b.onclick=home;
 $('follow').onclick=home;
 window.openQuick=()=>{home();$(blocked?'rescue-link':'start').focus();};
+// Called by the Android "Crise en cours" widget with the time of the tap. The widget itself never reads or writes.
+window.startFromWidget=async tapped=>{
+  if(blocked||savingQuick){window.openQuick();return false}
+  if(current()){window.openQuick();tell('Crise déjà en cours.');return false}
+  savingQuick=true;
+  try{
+    const now=Date.now(),at=validTime(tapped)&&tapped<=now&&now-tapped<60000?tapped:now;
+    const r=create(at,true);
+    if(!await commit([...records,r])){window.openQuick();return false}
+    window.openQuick();
+    const after=snapshot;
+    tell('Crise commencée depuis le widget.',async()=>{
+      if(snapshot!==after){tell('Le journal a changé. Annulation impossible.');return}
+      if(await commit(records.filter(x=>x.id!==r.id))){home();tell('Début de crise annulé.')}
+    });
+    return true;
+  }finally{savingQuick=false}
+};
 $('past').onclick=()=>openEdit();
 $('entry').oninput=()=>$('end').setCustomValidity('');
 $('entry').onsubmit=async e=>{
